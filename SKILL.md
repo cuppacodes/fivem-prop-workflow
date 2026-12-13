@@ -1,0 +1,128 @@
+---
+name: fivem-prop-workflow
+description: Props for FiveM / GTA V Enhanced - find and reuse vanilla props first (bundled CodeWalker.Core tool mapscan - search every archetype by name and size, export game files to XML, find which ytd holds a texture, xml2bin / bin2xml), make a custom prop (ydr / yft, texture dictionary, ytyp archetype, embedded collision, fxmanifest registration), place props in world ymaps or from scripts, remove or hide vanilla props, shaders that work for custom pieces, a build-from-code method with automated model audits (see-through, z-fighting, floating parts, LODs, file size), and a symptom table. Use when making, placing, spawning or removing a prop, dressing an exterior (roof, deck, yard), "prop is invisible / has no collision / floats", or picking vanilla models for an MLO or vehicle build.
+---
+
+# FiveM prop workflow
+
+Vehicles and interiors build on this: `fivem-vehicle-pipeline`, `fivem-mlo-pipeline`. Blender / Sollumz export facts
+(texture names, dictionaries, previews, gen9, limits): `blender` skill, `references/gta5-sollumz.md`.
+
+## Vanilla first
+
+Every prop is a vanilla archetype unless nothing vanilla fits; every surface uses a texture from a vanilla txd. Build a
+new model or texture only then, and say which and why. GTA ships tens of thousands of props: search before modelling.
+
+**mapscan** (`scripts/mapscan`, a CodeWalker.Core console app) does the searching:
+
+1. Install the .NET 8 SDK, clone `https://github.com/dexyfex/CodeWalker` into `scripts/mapscan/CodeWalker` (or pass
+   `-p:CodeWalkerDir=...`), and set `GTA5_DIR` to the GTA V install for the game modes.
+2. `dotnet run --project scripts/mapscan -- <outdir> <mode> <args>`. Copy `scripts/` out of any downloads folder
+   first, and keep game dumps out of repos (they are Rockstar's data).
+
+| Mode | Gives |
+|---|---|
+| `find <substr...>` | every archetype whose name contains a substring: name, bbMin, bbMax, size, txd, drawable dictionary, ytyp. Many substrings in one run (each run loads the whole game) |
+| `arch <name...>` | archetype details and the ytyp XML |
+| `export <file...>` | a game file (ydr, ydd, yft, ytd, ybn, ymap, ytyp) as CodeWalker XML. `NOT FOUND x.ydr` often means it is a fragment: try `.yft` (parasols, some BBQs, CCTV cameras) |
+| `tex <name...>` | which ytd holds a texture, and saves its dds (for previews of props whose textures live in a shared ytd) |
+| `near <x> <y> <r>` | vanilla entities near a world point, plus their ymap XML |
+| `prefix <p...>` | game files by name prefix, ymap / ytyp as XML |
+| `xml2bin` / `bin2xml <in> <out>` | XML ↔ binary by file name; no game needed |
+
+Prefer archetypes from props ytyps (`*_props.ytyp`, `v_*.ytyp`). One from an interior's own ytyp (kitchen islands,
+bars) only exists while that ytyp is loaded: list that ytyp as a dependency (`_manifest.ymf` itypDep). A cheap agent can
+pick and export candidates; its idea of each prop's "front" needs a render or a game check.
+
+## A custom prop
+
+| File | Must have |
+|---|---|
+| `name.ydr` (`.yft` if it breaks or has moving parts) | Origin where it should sit (usually bottom centre, so placement puts the origin on the floor). LOD levels as needed (HIGH, then MEDIUM / LOW for anything seen from afar). Embedded collision (below). ≤ 127 geometries per model on Enhanced. |
+| `name.ytd`, or embedded textures | Small single props may embed. A set of props shares one ytd named in each archetype's `textureDictionary` (vanilla cones all use `prop_roadcone`). Reuse vanilla textures where they fit. |
+| `name.ytyp` | One archetype per model (table below). In Sollumz: select the drawable, YTYP panel → **Auto-Create From Selected**. It fills name, asset type, `textureDictionary` (when textures are embedded) and `physicsDictionary` (when the drawable has collision); bb and bounding sphere are computed from the model at export. |
+| `fxmanifest.lua` | `data_file 'DLC_ITYP_REQUEST' 'stream/name.ytyp'`: the community-standard way to make a streamed prop usable by `CreateObject` and ymaps (FiveM's docs list the type but don't spell this out). `this_is_a_map 'yes'` when the resource streams ymaps (it reloads map storage when the resource starts). Files in `stream/`, gen9 copies in `stream_enhanced/` for Enhanced. |
+
+Archetype fields, measured on vanilla props (`mapscan arch`):
+
+| Field | Vanilla |
+|---|---|
+| `assetType` | `ASSET_TYPE_DRAWABLE` (ydr), `ASSET_TYPE_FRAGMENT` (yft: benches, street lights, CCTV cameras), `ASSET_TYPE_DRAWABLEDICTIONARY` (ydd) |
+| `physicsDictionary` | Drawables with collision name one: their own name (`prop_hottub2`) or a shared one (`prop_roadcone`). Fragments: empty. Sollumz's auto-create sets the prop's own name; do that. |
+| `lodDist` | 65 (CCTV camera), 80 (yacht table), 100 (cone, barrel), 120 (bench, hot tub, street light). Sollumz defaults to 200. Larger for big props seen from afar. |
+| `hdTextureDist` | Mostly 10–30 (Sollumz defaults to 100). Only matters with `+hi` HD texture dictionaries. |
+| `flags` | Every vanilla prop has **Use Ambient Scale** (bit 29, 536870912). Movable props add **Dynamic** (bit 17): physics on, can be knocked over. Small props often add **Does Not Provide AI / Player Cover** (bits 22, 23). Doors add **Enable Door Physics** (bit 26). |
+
+Common vanilla flag values (Sollumz `flagN` = bit N−1):
+
+| Value | Flags | Seen on |
+|---|---|---|
+| 536870912 | Use Ambient Scale | prop_hottub2 (fixed in place) |
+| 537001984 | Dynamic + Use Ambient Scale | prop_bench_01a |
+| 549584896 | Dynamic + no AI cover + no player cover + Use Ambient Scale | cone, barrel, street light, CCTV camera |
+| 604110848 | Dynamic + Enable Door Physics + Use Ambient Scale | swing doors |
+
+- **Collision:** a Composite bound inside the drawable, as every vanilla drawable prop has. Sollumz leaves composite
+  flags empty; apply its flag preset **General (Default)** (Sollumz Tools → Collision Tools → Flag Presets). It is
+  exactly what vanilla prop_barrel_02a and prop_roadcone02a carry. A water surface is a separate child with the
+  **Water surface** preset (`MAP_RIVER`), as prop_hottub2 does. No flags = everything walks through it. Give each
+  collision material a real material type (wood, metal, glass) for sounds, bullet holes and footsteps.
+- **Glass:** `glass.sps` as prop_yacht_table_03 uses, plus shoot-through glass collision.
+- **Other shaders that work for custom pieces:** `water_fountain.sps` (as prop_hottub2, no textures);
+  `emissivenight.sps` glows at night only (a multiplier of ~4 keeps a warm colour, 12 blows out to white).
+- **Big static geometry** (a deck, a roof extension): author it world-aligned, place the entity at the site origin
+  with identity rotation (no quaternion to get wrong). A standalone world-space ybn with map collision flags and room
+  ID 0 loads by itself like any static ybn.
+- **Memory:** FiveM warns above 16 MiB per streamed file (a community table: blue under 32, yellow under 48, red over
+  64 MiB). Big ytds are the usual culprit: shrink textures or split dictionaries.
+
+## Building models from code
+
+Script the build so every change is a rebuild: source → Blender → Sollumz export → binaries → resource, then offline
+checks, then one game test. Method, audits (see-through, z-fighting, floating parts, texel density, faceting, LOD
+pairs), hidden-face strip, LOD construction, file size and gotchas:
+[references/model-audits.md](references/model-audits.md).
+
+## Placing props
+
+- **World ymap** `CEntityDef`: archetypeName, position, rotation, lodDist, flags, lodLevel. Rotation is stored
+  **inverted** (the conjugate): yaw a is q = (0, 0, −sin(a/2), cos(a/2)). MLO room entities are inverted the same way;
+  only the MLO placement (`CMloInstanceDef`) stores its rotation as is (CodeWalker `YmapFile.cs`).
+- Vanilla street props near Legion Square: `LODTYPES_DEPTH_ORPHANHD`, `lodDist` -1 (falls back to the archetype's),
+  flags **1572864** (Cast Static + Cast Dynamic Shadows) on most, **1572866** (+ Stream Low Priority) on many.
+  Copy that for set dressing.
+- **From a script:** `RequestModel(hash)` and wait for `HasModelLoaded` (with a timeout), then
+  `CreateObject(hash, x, y, z, isNetwork, netMissionEntity, doorFlag)`. It returns 0 on failure. `isNetwork` false =
+  only this client sees it. Door models need `doorFlag` true in network mode. Then `PlaceObjectOnGroundProperly`,
+  `FreezeEntityPosition(obj, true)` for set dressing, and `SetModelAsNoLongerNeeded(hash)`. If `HasModelLoaded` never
+  turns true for a custom prop, its ytyp isn't registered or the name doesn't match.
+- **Placement helpers** (do the maths once): bbox centre at a point; back against a wall (use the bbox from `mapscan
+  find`, so props with an off-centre origin still sit flush); bottom at floor + lift − bbMin.z. Check no two
+  floor-standing props overlap and none blocks a door (keep ~0.8 m clear in front).
+
+## Removing vanilla props
+
+- **Map override:** stream an edited copy of the ymap that holds the entity, under the same name. `mapscan near` lists
+  every copy of a ymap in the area (base, patchday and DLC). Override the copy the game actually loads; in one build
+  that was the heist DLC's `hei_*` copy, not the base file. Also check the LOD / SLOD ymaps: a removed object can still
+  show from far away through its LOD entity.
+- **Script hide:** `CreateModelHide(x, y, z, radius, hash, surviveMapReload)` hides that model in a sphere for this
+  client only (network players still see it); undo with `RemoveModelHide`. `CreateModelSwap` swaps one object model for
+  another in a sphere (objects only, also local).
+- Removing a building's part (to cut a door) means re-streaming its ydr under the vanilla name and stripping the
+  collision ybn, `hi@` vehicle ybn and occluders too: `fivem-mlo-pipeline`, Toolchain.
+
+## Symptoms → causes
+
+| In game | Usual cause |
+|---|---|
+| Prop invisible, or `CreateObject` returns 0 | ytyp not registered (`DLC_ITYP_REQUEST`), archetype name ≠ ydr name, gen8 file only on Enhanced, `lodDist` 0, or the same archetype name in two resources. |
+| Pops out too close, or vanishes at some angles | `lodDist` too small; wrong bb or bounding sphere in the ytyp (re-export so Sollumz recomputes them); or no lower LOD, so it disappears past HIGH's range. |
+| Invisible but still solid | Drawable failed to load (oversized or wrong-generation file) while the collision did. |
+| No collision | Composite flags empty, or the bound isn't inside the drawable. |
+| Knocked over or moves when it shouldn't | **Dynamic** archetype flag set. Clear it, or `FreezeEntityPosition` script-spawned props. |
+| Floats or sinks | Origin not at the base, or bbMin.z ignored by the placement maths. |
+| White / untextured | Texture name not in the archetype's `textureDictionary` ytd (the name comes from `image.filepath`, `gta5-sollumz.md`). |
+| Faces backwards | World-entity rotation not inverted, or the "front" guessed from the name. |
+| Vanilla prop still there after removal | Another copy of the ymap (DLC / patchday) or its LOD ymap still streams it. |
+| Crash on Enhanced near it | > 127 geometries or too many materials in one model, or a gen8 file in `stream_enhanced/`. |
