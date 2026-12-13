@@ -5,7 +5,7 @@ description: Props for FiveM / GTA V Enhanced - find and reuse vanilla props fir
 
 # FiveM prop workflow
 
-Vehicles and interiors build on this: `fivem-vehicle-pipeline`, `fivem-mlo-pipeline`. Blender / Sollumz export facts
+Vehicles and interiors build on this: `fivem-vehicle-workflow`, `fivem-mlo-workflow`. Blender / Sollumz export facts
 (texture names, dictionaries, previews, gen9, limits): `blender` skill, `references/gta5-sollumz.md`.
 
 ## Vanilla first
@@ -110,7 +110,7 @@ pairs), hidden-face strip, LOD construction, file size and gotchas:
   client only (network players still see it); undo with `RemoveModelHide`. `CreateModelSwap` swaps one object model for
   another in a sphere (objects only, also local).
 - Removing a building's part (to cut a door) means re-streaming its ydr under the vanilla name and stripping the
-  collision ybn, `hi@` vehicle ybn and occluders too: `fivem-mlo-pipeline`, Toolchain.
+  collision ybn, `hi@` vehicle ybn and occluders too: `fivem-mlo-workflow`, Toolchain.
 
 ## Symptoms → causes
 

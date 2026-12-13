@@ -3,7 +3,7 @@
 Recipes for any scripted GTA model build (prop, vehicle, interior piece) in Blender + Sollumz. Each audit is a headless
 Blender script over the built model that prints clusters (5–10 cm cells) you can rank and look at. Run every one on a
 known-bad build once to prove it catches the bug, then keep it clean. Vehicles add their own audits in
-`fivem-vehicle-pipeline`, `references/build-audits.md`.
+`fivem-vehicle-workflow`, `references/build-audits.md`.
 
 ## Build layout
 

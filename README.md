@@ -18,8 +18,8 @@ The skill folder must be named `fivem-prop-workflow`.
 These skills point at each other by name; install the ones you need:
 
 - [blender](https://github.com/cuppacodes/blender-skill)
-- [fivem-vehicle-pipeline](https://github.com/cuppacodes/fivem-vehicle-pipeline)
-- [fivem-mlo-pipeline](https://github.com/cuppacodes/fivem-mlo-pipeline)
+- [fivem-vehicle-workflow](https://github.com/cuppacodes/fivem-vehicle-workflow)
+- [fivem-mlo-workflow](https://github.com/cuppacodes/fivem-mlo-workflow)
 
 Rockstar's way is the default: check a vanilla asset instead of guessing. Keep game dumps out of repos (they are
 Rockstar's data).
