@@ -40,8 +40,11 @@ the case as a custom piece and fill it with Vangelico's stock, which is ordinary
 (guitar racks, amps, flat TVs, laptops): export them as `.yft`.
 
 A prop's name is not what it is: render every new pick before placing it. `v_res_m_sinkunit` ("sink unit", 2.7 m)
-is Michael's bathroom vanity with a toilet built in. Vanilla has no plain domestic kitchen run (its sinks are bar,
-fast-food or bathroom pieces), so build one as a custom built-in piece.
+is Michael's bathroom vanity with a toilet built in; `prop_tool_box_05` is a "WATER ONLY" cool box;
+`prop_cabinet_01` is a filing cabinet, not a locker (`ch_prop_ch_service_locker_01a` is a bank of six);
+`ch_prop_ch_security_monitor_01a` hangs from a ceiling pole. Vanilla has no plain domestic kitchen run (its sinks are
+bar, fast-food or bathroom pieces), so build one as a custom built-in piece. A fragment's preview that shows cracks
+(flat TVs) is its damaged drawable (`DrawableArray`) drawn over the intact one: preview only.
 
 ## A custom prop
 
