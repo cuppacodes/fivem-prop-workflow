@@ -36,6 +36,11 @@ pick and export candidates; its idea of each prop's "front" needs a render or a 
 
 ## A custom prop
 
+Keep custom props, your own textures and reusable build tools in a parts library repo of their own, not inside one
+resource's build: one standalone module per part, with its frame, material keys, tri budget and a self-check that
+builds it, pulled into each build (a submodule at `parts/`), so the next build reuses it. Rockstar's files never go in
+it. If the user keeps one, a private `parts-library` skill says where.
+
 | File | Must have |
 |---|---|
 | `name.ydr` (`.yft` if it breaks or has moving parts) | Origin where it should sit (usually bottom centre, so placement puts the origin on the floor). LOD levels as needed (HIGH, then MEDIUM / LOW for anything seen from afar). Embedded collision (below). ≤ 127 geometries per model on Enhanced. |
