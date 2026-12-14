@@ -39,6 +39,10 @@ the case as a custom piece and fill it with Vangelico's stock, which is ordinary
 (0.55 x 0.52 m trays), `prop_j_neck_disp_01`-`03`, `vw_prop_vw_watch_case_01b`. Many retail props are fragments
 (guitar racks, amps, flat TVs, laptops): export them as `.yft`.
 
+A prop's name is not what it is: render every new pick before placing it. `v_res_m_sinkunit` ("sink unit", 2.7 m)
+is Michael's bathroom vanity with a toilet built in. Vanilla has no plain domestic kitchen run (its sinks are bar,
+fast-food or bathroom pieces), so build one as a custom built-in piece.
+
 ## A custom prop
 
 Keep custom props, your own textures and reusable build tools in a parts library repo of their own, not inside one
