@@ -104,6 +104,12 @@ checks, then one game test. Method, audits (see-through, z-fighting, floating pa
 pairs), hidden-face strip, LOD construction, file size and gotchas:
 [references/model-audits.md](references/model-audits.md).
 
+## Animations
+
+A prop a ped holds or an emote needs a clip dictionary (ycd). Read Rockstar's first (`scripts/ycd_dump.ps1` dumps any stock
+ycd to XML: how the phone clips key the clavicle, neck and head and put the phone in the hand with a tag, not a
+track), build yours in Blender + Sollumz, preview in seconds, then check the game: [references/animations.md](references/animations.md).
+
 ## Placing props
 
 - **World ymap** `CEntityDef`: archetypeName, position, rotation, lodDist, flags, lodLevel. Rotation is stored
