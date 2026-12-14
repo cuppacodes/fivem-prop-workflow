@@ -8,6 +8,9 @@ description: Props for FiveM / GTA V Enhanced - find and reuse vanilla props fir
 Vehicles and interiors build on this: `fivem-vehicle-workflow`, `fivem-mlo-workflow`. Blender / Sollumz export facts
 (texture names, dictionaries, previews, gen9, limits): `blender` skill, `references/gta5-sollumz.md`.
 
+Before you hand back or call a prop done, run the `stop-check` skill (if installed): fix every audit finding and log
+error, or list it as open with a reason and who decides.
+
 ## Vanilla first
 
 Every prop is a vanilla archetype unless nothing vanilla fits; every surface uses a texture from a vanilla txd. Build a
