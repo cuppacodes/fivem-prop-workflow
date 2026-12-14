@@ -25,7 +25,7 @@ new model or texture only then, and say which and why. GTA ships tens of thousan
 
 | Mode | Gives |
 |---|---|
-| `find <substr...>` | every archetype whose name contains a substring: name, bbMin, bbMax, size, txd, drawable dictionary, ytyp. Many substrings in one run (each run loads the whole game) |
+| `find <substr...>` | every archetype whose name contains a substring: name, bbMin, bbMax, size, txd, drawable dictionary, ytyp. Many substrings in one run (each run loads the whole game). It rewrites `<out>/found.txt` on every run: if a build reads that file for bounding boxes, point `find` at a scratch folder |
 | `arch <name...>` | archetype details and the ytyp XML |
 | `export <file...>` | a game file (ydr, ydd, yft, ytd, ybn, ymap, ytyp) as CodeWalker XML. `NOT FOUND x.ydr` often means it is a fragment: try `.yft` (parasols, some BBQs, CCTV cameras) |
 | `tex <name...>` | which ytd holds a texture, and saves its dds (for previews of props whose textures live in a shared ytd) |
