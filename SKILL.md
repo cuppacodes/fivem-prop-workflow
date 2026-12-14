@@ -34,6 +34,11 @@ Prefer archetypes from props ytyps (`*_props.ytyp`, `v_*.ytyp`). One from an int
 bars) only exists while that ytyp is loaded: list that ytyp as a dependency (`_manifest.ymf` itypDep). A cheap agent can
 pick and export candidates; its idea of each prop's "front" needs a render or a game check.
 
+Shops: vanilla has no glass showcase counter (Vangelico's `des_jewel_cab_*` are RayFire destruction objects). Build
+the case as a custom piece and fill it with Vangelico's stock, which is ordinary props: `prop_j_disptray_01`-`05`
+(0.55 x 0.52 m trays), `prop_j_neck_disp_01`-`03`, `vw_prop_vw_watch_case_01b`. Many retail props are fragments
+(guitar racks, amps, flat TVs, laptops): export them as `.yft`.
+
 ## A custom prop
 
 Keep custom props, your own textures and reusable build tools in a parts library repo of their own, not inside one
