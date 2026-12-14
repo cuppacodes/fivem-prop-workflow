@@ -67,7 +67,8 @@ Common vanilla flag values (Sollumz `flagN` = bit N−1):
   exactly what vanilla prop_barrel_02a and prop_roadcone02a carry. A water surface is a separate child with the
   **Water surface** preset (`MAP_RIVER`), as prop_hottub2 does. No flags = everything walks through it. Give each
   collision material a real material type (wood, metal, glass) for sounds, bullet holes and footsteps.
-- **Glass:** `glass.sps` as prop_yacht_table_03 uses, plus shoot-through glass collision.
+- **Glass:** `glass.sps` as prop_yacht_table_03 uses, plus shoot-through glass collision. Window panes in a
+  building use `glass_env.sps` instead (`fivem-mlo-workflow`, Real windows).
 - **Other shaders that work for custom pieces:** `water_fountain.sps` (as prop_hottub2, no textures);
   `emissivenight.sps` glows at night only (a multiplier of ~4 keeps a warm colour, 12 blows out to white).
 - **Big static geometry** (a deck, a roof extension): author it world-aligned, place the entity at the site origin
@@ -103,14 +104,14 @@ pairs), hidden-face strip, LOD construction, file size and gotchas:
 ## Removing vanilla props
 
 - **Map override:** stream an edited copy of the ymap that holds the entity, under the same name. `mapscan near` lists
-  every copy of a ymap in the area (base, patchday and DLC). Override the copy the game actually loads; in one build
-  that was the heist DLC's `hei_*` copy, not the base file. Also check the LOD / SLOD ymaps: a removed object can still
+  every copy of a ymap in the area (base, patchday and DLC). Override every copy that places the entity: in one build
+  only the heist DLC's `hei_*` copy mattered, in another emptying only `hei_*` left the object in place. Also check the LOD / SLOD ymaps: a removed object can still
   show from far away through its LOD entity.
 - **Script hide:** `CreateModelHide(x, y, z, radius, hash, surviveMapReload)` hides that model in a sphere for this
   client only (network players still see it); undo with `RemoveModelHide`. `CreateModelSwap` swaps one object model for
   another in a sphere (objects only, also local).
 - Removing a building's part (to cut a door) means re-streaming its ydr under the vanilla name and stripping the
-  collision ybn, `hi@` vehicle ybn and occluders too: `fivem-mlo-workflow`, Toolchain.
+  collision ybn (and its `hi@` twin) and occluders too: `fivem-mlo-workflow`, Inside a vanilla building.
 
 ## Symptoms → causes
 
