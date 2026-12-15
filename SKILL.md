@@ -133,6 +133,10 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
   every copy of a ymap in the area (base, patchday and DLC). Override every copy that places the entity: in one build
   only the heist DLC's `hei_*` copy mattered, in another emptying only `hei_*` left the object in place. Also check the LOD / SLOD ymaps: a removed object can still
   show from far away through its LOD entity.
+- **An entity with a LOD parent** (`parentIndex` ≥ 0 in its ymap, e.g. an HD prop in `*_long_0`): the parent LOD in the
+  parent ymap (`hw1_01` for `hw1_01_long_0`) counts its children in `numChildren`; a parent that has fewer children
+  loaded than it says stays drawn up close. Delete the child AND lower that `numChildren` by one in an override of the
+  parent ymap (same name, and the `hei_` copy). The parent's combined model keeps the prop, visible from far away only.
 - **Script hide:** `CreateModelHide(x, y, z, radius, hash, surviveMapReload)` hides that model in a sphere for this
   client only (network players still see it); undo with `RemoveModelHide`. `CreateModelSwap` swaps one object model for
   another in a sphere (objects only, also local).
