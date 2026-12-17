@@ -4,7 +4,8 @@
 //  mapscan <outdir> prefix <p> [<p>...]       -> list files by name prefix, ymap/ytyp to xml
 //  mapscan <outdir> arch <name> [<name> ...]  -> archetype info + ytyp xmls
 //  mapscan <outdir> find <substr> [<substr> ...] -> found.txt: every archetype whose name contains a substring (name, bbMin, bbMax, size, txd, dd, ytyp), deduped by name
-//  mapscan <outdir> mats                      -> materials.txt: collision material id -> name (ybn XML <Type value>)
+//  mapscan <outdir> texindex                  -> tex_index.tsv: every texture (name, w, h, format, ytd path), to grep offline
+//  mapscan <outdir> mats                     -> materials.txt: collision material id -> name (ybn XML <Type value>)
 //  mapscan <outdir> export <filename> [...]   -> ydr/ydd/ytd/ybn/ymap/ytyp to CodeWalker XML (by game file name)
 //  mapscan xml2bin <in.xml|dir> <out file|dir> -> XML to binary; format from name (.ydr.xml .ybn.xml .ymap.xml .ytyp.xml
 //        .ytd.xml .ydd.xml .yft.xml .ymf.xml ...); dds read from <xmldir>/<name>/ or, if absent, beside the xml. Dir in -> every *.xml.
@@ -138,6 +139,17 @@ else if (mode == "mats") {
     }
     File.WriteAllText(Path.Combine(outd, "materials.txt"), sb.ToString());
     Console.WriteLine(sb.ToString());
+}
+else if (mode == "texindex") {
+    // every texture in every .ytd: tex_index.tsv (name, width, height, format, ytd path), for offline searching
+    foreach (var e in All()) {
+        if (!e.Name.EndsWith(".ytd", StringComparison.OrdinalIgnoreCase)) continue;
+        YtdFile y; try { y = m.GetFile<YtdFile>(e); } catch { continue; }
+        foreach (var t in y?.TextureDict?.Textures?.data_items ?? Array.Empty<Texture>())
+            sb.AppendLine($"{t.Name?.ToLower()}\t{t.Width}\t{t.Height}\t{t.Format}\t{e.Path}");
+    }
+    File.WriteAllText(Path.Combine(outd, "tex_index.tsv"), sb.ToString());
+    Console.WriteLine("wrote " + Path.Combine(outd, "tex_index.tsv"));
 }
 else if (mode == "tex") {
     // every .ytd holding one of the named textures: tex.txt lists ytd path per texture; the first copy found goes to <outd>/<name>.dds

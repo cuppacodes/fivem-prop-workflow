@@ -31,6 +31,7 @@ new model or texture only then, and say which and why. GTA ships tens of thousan
 | `arch <name...>` | archetype details and the ytyp XML |
 | `export <file...>` | a game file (ydr, ydd, yft, ytd, ybn, ymap, ytyp) as CodeWalker XML. `NOT FOUND x.ydr` often means it is a fragment: try `.yft` (parasols, some BBQs, CCTV cameras) |
 | `tex <name...>` | which ytd holds a texture, and saves its dds (for previews of props whose textures live in a shared ytd) |
+| `texindex` | `tex_index.tsv`: every texture in the game (name, width, height, format, ytd path; ~335k rows), to grep offline for finishes (marble, parquet, brick) instead of loading the game per search; then `tex` the picks and look at them on a contact sheet |
 | `near <x> <y> <r>` | vanilla entities near a world point, plus their ymap XML |
 | `prefix <p...>` | game files by name prefix, ymap / ytyp as XML |
 | `xml2bin` / `bin2xml <in> <out>` | XML ↔ binary by file name; no game needed |
