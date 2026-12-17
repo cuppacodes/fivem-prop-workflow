@@ -34,6 +34,7 @@ new model or texture only then, and say which and why. GTA ships tens of thousan
 | `near <x> <y> <r>` | vanilla entities near a world point, plus their ymap XML |
 | `prefix <p...>` | game files by name prefix, ymap / ytyp as XML |
 | `xml2bin` / `bin2xml <in> <out>` | XML ↔ binary by file name; no game needed |
+| `mats` | `materials.txt`: collision material id → name (the `<Type value>` in ybn XML), from the game's materials.dat (MARBLE 14, WOOD_SOLID_POLISHED 72, CERAMIC 81, CARPET_SOLID 97, PLASTER_SOLID 101, GLASS_SHOOT_THROUGH 112) |
 
 Prefer archetypes from props ytyps (`*_props.ytyp`, `v_*.ytyp`). One from an interior's own ytyp (kitchen islands,
 bars) only exists while that ytyp is loaded: list that ytyp as a dependency (`_manifest.ymf` itypDep). A cheap agent can

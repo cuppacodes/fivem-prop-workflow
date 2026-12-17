@@ -4,6 +4,7 @@
 //  mapscan <outdir> prefix <p> [<p>...]       -> list files by name prefix, ymap/ytyp to xml
 //  mapscan <outdir> arch <name> [<name> ...]  -> archetype info + ytyp xmls
 //  mapscan <outdir> find <substr> [<substr> ...] -> found.txt: every archetype whose name contains a substring (name, bbMin, bbMax, size, txd, dd, ytyp), deduped by name
+//  mapscan <outdir> mats                      -> materials.txt: collision material id -> name (ybn XML <Type value>)
 //  mapscan <outdir> export <filename> [...]   -> ydr/ydd/ytd/ybn/ymap/ytyp to CodeWalker XML (by game file name)
 //  mapscan xml2bin <in.xml|dir> <out file|dir> -> XML to binary; format from name (.ydr.xml .ybn.xml .ymap.xml .ytyp.xml
 //        .ytd.xml .ydd.xml .yft.xml .ymf.xml ...); dds read from <xmldir>/<name>/ or, if absent, beside the xml. Dir in -> every *.xml.
@@ -123,6 +124,20 @@ else if (mode == "export") {
         } catch (Exception ex) { Console.WriteLine(e.Path + " ERROR " + ex.Message); }
     }
     foreach (var w in want.Except(done)) Console.WriteLine("NOT FOUND " + w);
+}
+else if (mode == "mats") {
+    // collision material ids (the numbers in ybn XML <Type value>) -> names, from the game's materials.dat
+    // same parse as CodeWalker's BoundsMaterialTypes: data lines (20+ chars, 10+ fields, not #) in file order = the id
+    var txt = m.GetFileUTF8Text("update\\update.rpf\\common\\data\\materials\\materials.dat") ?? m.GetFileUTF8Text("common.rpf\\data\\materials\\materials.dat");
+    int id = 0;
+    foreach (var line in txt.Split('\n').Skip(1)) {
+        if (line.Length < 20 || line[0] == '#') continue;
+        var parts = line.Split(new[] { '\t', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length < 10) continue;
+        sb.AppendLine($"{id++}\t{parts[0]}");
+    }
+    File.WriteAllText(Path.Combine(outd, "materials.txt"), sb.ToString());
+    Console.WriteLine(sb.ToString());
 }
 else if (mode == "tex") {
     // every .ytd holding one of the named textures: tex.txt lists ytd path per texture; the first copy found goes to <outd>/<name>.dds
