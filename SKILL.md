@@ -11,7 +11,7 @@ Vehicles and interiors build on this: `fivem-vehicle-workflow`, `fivem-mlo-workf
 Before you hand back or call a prop done, run the `stop-check` skill (if installed): fix every audit finding and log
 error, or list it as open with a reason and who decides.
 
-**Texture cap (user rule, every asset): no texture you ship is larger than 1024x1024.** Get sharpness from a densely packed atlas (pack by part shape, share mirrored halves, leave no empty space), never from a bigger file.
+**Texture sizes: game defaults.** Use the size vanilla uses for the same kind of asset (check a vanilla one first); no cap of our own.
 
 ## Vanilla first
 
