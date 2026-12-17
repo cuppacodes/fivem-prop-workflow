@@ -24,6 +24,10 @@ new model or texture only then, and say which and why. GTA ships tens of thousan
    `-p:CodeWalkerDir=...`), and set `GTA5_DIR` to the GTA V install for the game modes.
 2. `dotnet run --project scripts/mapscan -- <outdir> <mode> <args>`. Copy `scripts/` out of any downloads folder
    first, and keep game dumps out of repos (they are Rockstar's data).
+   On the user's PC it is already built: run `scripts/mapscan/bin/Release/net8.0/mapscan.exe <outdir> <mode> <args>`
+   with `GTA5_DIR=D:\SteamLibrary\steamapps\common\Grand Theft Auto V`, the Legacy install. CodeWalker reads that
+   one, not the Enhanced install. Don't search the disk for it. Each game-mode run loads the whole game and takes
+   minutes, so batch names into one run.
 
 | Mode | Gives |
 |---|---|
