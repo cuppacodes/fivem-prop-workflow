@@ -219,6 +219,11 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
   body height and compare with your own collision: every picture looked right while peds stopped at things nobody could see.
   Same for old **trees**: their trunks (capsules) and bushes are baked into the area's road ybn files (`sp1_rd_1.ybn`, `hi@sp1_rd_0.ybn`...),
   not into the tree. Export those ybn files and take out the pieces inside the site; bark and leaf are materials 54, 50 and 52.
+  Editing a vanilla ybn has two silent traps. **Alchemist** writes a 0-byte file, and still exits 0 even with `--fail-on-error`, when a
+  Box is a hair off square (`BOUND_GEOM_BOX_NOT_RECTANGULAR`; many of Rockstar's are): write boxes as 12 triangles and check for empty
+  output. An empty ybn falls back to the vanilla one, so the game looks almost right. **CodeWalker** takes the box from the polygons still
+  in use but measures corners from `GeometryCenter`, so after removing pieces far corners get cut off by metres: drop unused vertices,
+  renumber, and put the centre in the middle of the rest. Always read the final file back (`bin2xml`) and compare every polygon's place.
 - **ynv tiles replaced by a DLC** (`ContentFlags` has `Unknown8, Unknown16`) are joined to older neighbours again at load, only through
   two-corner connector patches: own patch -> connector (`0:0, 0:4`), connector -> neighbour (`0:0, 0:4`) and -> own patch (`0:0, 0:0`). Without them peds
   walked up a stair over that tile line but never down.
