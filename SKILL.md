@@ -219,6 +219,8 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
 - **Swinging gate from a vanilla leaf:** check how the door system moves it before you build on it. `prop_facgate_08` has its
   pivot at the hinge and the door flag, yet the game SLIDES it. Keep it locked there, freeze it, and turn it yourself with
   `SetEntityHeading` + `SetEntityCoordsNoOffset` each frame (it turns round its middle otherwise), stopping for anyone in the way.
+  For the lock on WHIP: create both leaves with `CreateDoor`, then call `LinkDoors(first, second)`. `linkedDoorId` on create
+  links one way only, so a press on the first leaf moves it alone.
 - **Search the server's scripts for positions inside the site** (configs, not only maps): an NPC or shop ends up inside the new walls.
 - Headless renders: pass Blender an absolute output path. A relative one can save to the drive root.
 
