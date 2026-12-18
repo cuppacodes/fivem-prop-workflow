@@ -164,6 +164,8 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
   the same way (under 3 cm almost everywhere on a 750 m edge).
 - Lay the site out in shapely: node all linework once, `polygonize`, `constrained_delaunay_triangles`, one height
   function per vertex. Assert: triangle area equals the outline's area, and every edge used once lies on the outline.
+  Those two pass even when zones leak into each other: never filter out tiny line pieces after noding (it opens the
+  kerb lines), and assert that no road triangle wider than the kerb face changes height.
 - Objects standing on the block go, but keep road pieces (`*_rd_*`, their origin can sit inside the block) and anything
   within about 0.7 m of the edge (streetlights on the road barrier). Look at where each stair and ramp lands: a road
   barrier in front of it is invisible in a plan.
