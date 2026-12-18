@@ -19,9 +19,11 @@ if (args[0] == "xml2bin" || args[0] == "bin2xml") { Convert(args[0] == "xml2bin"
 var gta = Environment.GetEnvironmentVariable("GTA5_DIR") ?? throw new Exception("set GTA5_DIR to the GTA V install folder");
 var outd = args[0]; var mode = args[1];
 Directory.CreateDirectory(outd);
-GTA5Keys.LoadFromPath(gta, false, null);
+// Enhanced (gen9) is read in gen9 mode; Legacy otherwise
+bool gen9 = File.Exists(Path.Combine(gta, "GTA5_Enhanced.exe"));
+GTA5Keys.LoadFromPath(gta, gen9, null);
 var m = new RpfManager();
-m.Init(gta, false, s => { }, s => Console.Error.WriteLine(s), false, true);
+m.Init(gta, gen9, s => { }, s => Console.Error.WriteLine(s), false, true);
 var sb = new StringBuilder();
 string H(MetaHash h) { var s = JenkIndex.GetString(h); return string.IsNullOrEmpty(s) ? "0x" + h.Hash.ToString("X8") : s; }
 IEnumerable<RpfEntry> All() { foreach (var rpf in m.AllRpfs) if (rpf.AllEntries != null) foreach (var e in rpf.AllEntries) yield return e; }
