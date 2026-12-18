@@ -217,6 +217,8 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
 - **Emptying an interior's ymap does not remove its collision.** The game loads the interior's own ybn (`v_stadium.ybn` and `hi@v_stadium.ybn`
   for the old arena) by itself, invisible. Ship empty copies of both. After any removal, sweep the whole site in game with capsules at
   body height and compare with your own collision: every picture looked right while peds stopped at things nobody could see.
+  Same for old **trees**: their trunks (capsules) and bushes are baked into the area's road ybn files (`sp1_rd_1.ybn`, `hi@sp1_rd_0.ybn`...),
+  not into the tree. Export those ybn files and take out the pieces inside the site; bark and leaf are materials 54, 50 and 52.
 - **ynv tiles replaced by a DLC** (`ContentFlags` has `Unknown8, Unknown16`) are joined to older neighbours again at load, only through
   two-corner connector patches: own patch -> connector (`0:0, 0:4`), connector -> neighbour (`0:0, 0:4`) and -> own patch (`0:0, 0:0`). Without them peds
   walked up a stair over that tile line but never down.
