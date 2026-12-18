@@ -200,7 +200,6 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
     riser looks like a wall and the whole flight is closed off.
   - A link into the next tile needs edge flags `0:N, 0:4` (every one of 1,897 in the game's files) and its patch flag 4 in the
     third number. `N` is twice the quarter metres from the edge's first corner to the nearest wall, 31 quarters at most.
-  - Keep a patch's height range under ~1.2 m. A whole stair flight as one patch was only ever walked **up**.
   - Don't cut holes for bollards and lamp posts: a row of them closes the way. Peds step round.
   - "Every place is connected" proves little, since a stair's foot also connects by the street. Assert a way *straight along* each
     stair and ramp, and look at a drawn map of the patches.
@@ -215,6 +214,12 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
 - **Run every AI test on an untouched street too.** `TaskFollowNavMeshToCoord` leaves 4 of 12 NPCs standing at a corner downtown
   on Rockstar's own map, so one that stops at a corner proves nothing. A route far longer than the straight way
   (`GetNavmeshRouteDistanceRemaining`) does: that is a broken link.
+- **Emptying an interior's ymap does not remove its collision.** The game loads the interior's own ybn (`v_stadium.ybn` and `hi@v_stadium.ybn`
+  for the old arena) by itself, invisible. Ship empty copies of both. After any removal, sweep the whole site in game with capsules at
+  body height and compare with your own collision: every picture looked right while peds stopped at things nobody could see.
+- **ynv tiles replaced by a DLC** (`ContentFlags` has `Unknown8, Unknown16`) are joined to older neighbours again at load, only through
+  two-corner connector patches: own patch -> connector (`0:0, 0:4`), connector -> neighbour (`0:0, 0:4`) and -> own patch (`0:0, 0:0`). Without them peds
+  walked up a stair over that tile line but never down.
 - **Parked-car generators** don't spawn from a ymap that also holds far (LOD) models; in the ordinary props ymap they do.
 - **Swinging gate from a vanilla leaf:** check how the door system moves it before you build on it. `prop_facgate_08` has its
   pivot at the hinge and the door flag, yet the game SLIDES it. Keep it locked there, freeze it, and turn it yourself with
