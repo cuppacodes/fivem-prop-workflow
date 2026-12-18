@@ -181,6 +181,10 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
 - **Light on your own models:** the game gives faces that look down about a quarter of the ambient light. Don't darken
   undersides again in the vertex colour (R = natural ambient, G = artificial, B = glow, 255 on emissive faces), or a
   leaning wall goes near black in shade. `emissivenight` starts late at night; for dusk or a lit lobby by day use `emissive`.
+- **A lit wall behind glass, day and night:** one `emissive` strength has to serve both. Around 7 worked for a pale wall
+  (3 is dull at midday, 12 and up burns out at night). To pick one, split the wall into strips with different
+  `emissiveMultiplier` values and shoot it at 12:00, 20:00 and 23:00 in one run. Don't point its normals up to catch
+  daylight: it goes blotchy and stops taking light from nearby lamps.
 - **Tinting a DXT texture** by scaling its block colours makes green or pink patches: red and blue have 32 steps, green 64.
   For greys, work out one brightness per colour and set all three channels from it.
 - Preview what the game will show: measure pixels of a known texture in a game shot, divide by the texture, and light the
