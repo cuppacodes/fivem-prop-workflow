@@ -132,6 +132,10 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
   only this client sees it. Door models need `doorFlag` true in network mode. Then `PlaceObjectOnGroundProperly`,
   `FreezeEntityPosition(obj, true)` for set dressing, and `SetModelAsNoLongerNeeded(hash)`. If `HasModelLoaded` never
   turns true for a custom prop, its ytyp isn't registered or the name doesn't match.
+- **Fish in a small pond:** GTA V Enhanced has no koi, goldfish or small fish prop, and the stock `a_c_fish` ped is
+  a 0.6 m sea fish (one spawned dead in an indoor pond). Make a small custom fish prop (no collision) and move it from
+  a client script: each frame set its position on an ellipse, its heading along the path plus a small sine wiggle,
+  and spawn or delete it at about 60 m.
 - **Placement helpers** (do the maths once): bbox centre at a point; back against a wall (use the bbox from `mapscan
   find`, so props with an off-centre origin still sit flush); bottom at floor + lift − bbMin.z. Check no two
   floor-standing props overlap and none blocks a door (keep ~0.8 m clear in front).
