@@ -169,6 +169,23 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
 - Objects standing on the block go, but keep road pieces (`*_rd_*`, their origin can sit inside the block) and anything
   within about 0.7 m of the edge (streetlights on the road barrier). Look at where each stair and ramp lands: a road
   barrier in front of it is invisible in a plan.
+- **Two resources streaming the same file:** the client uses the copy from the resource whose NAME is later
+  in the alphabet. Start order and restarts don't change it (tested on Enhanced). Put merged copies in a small resource of
+  their own named `zz_...`.
+  To see which copy a client really uses: `%LOCALAPPDATA%/FiveM for GTAV Enhanced/servercache/*/<hash>/files.json` lists
+  each resource's files; a listed file that never appears on disk there was never used.
+- **Hiding a far model:** `lodDist` 1 is not enough, the parent's `childLodDist` overrides it and the model still draws.
+  Also scale the entity to 0.001. Don't delete it: `parentIndex` in other ymaps counts on its place in the list.
+- **Is the old tree or prop really gone?** `GetClosestObjectOfType` / `DoesObjectOfTypeExistAtCoords` miss map trees. Stand
+  within a few metres and shoot a short ray through each trunk, with some trees you know are there as the control.
+- **Light on your own models:** the game gives faces that look down about a quarter of the ambient light. Don't darken
+  undersides again in the vertex colour (R = natural ambient, G = artificial, B = glow, 255 on emissive faces), or a
+  leaning wall goes near black in shade. `emissivenight` starts late at night; for dusk or a lit lobby by day use `emissive`.
+- **Tinting a DXT texture** by scaling its block colours makes green or pink patches: red and blue have 32 steps, green 64.
+  For greys, work out one brightness per colour and set all three channels from it.
+- Preview what the game will show: measure pixels of a known texture in a game shot, divide by the texture, and light the
+  Blender preview with those sky levels. Measure up close, distance haze adds blue.
+- Audit the exported models for faces in the same plane facing the same way (under 4 mm apart): they flicker.
 - Headless renders: pass Blender an absolute output path. A relative one can save to the drive root.
 
 ## Symptoms → causes
@@ -183,5 +200,5 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
 | Floats or sinks | Origin not at the base, or bbMin.z ignored by the placement maths. |
 | White / untextured | Texture name not in the archetype's `textureDictionary` ytd (the name comes from `image.filepath`, `gta5-sollumz.md`). |
 | Faces backwards | World-entity rotation not inverted, or the "front" guessed from the name. |
-| Vanilla prop still there after removal | Another copy of the ymap (DLC / patchday) or its LOD ymap still streams it. |
+| Vanilla prop still there after removal | Another copy of the ymap (DLC / patchday, or another resource on the server) or its LOD ymap still streams it. |
 | Crash on Enhanced near it | > 127 geometries or too many materials in one model, or a gen8 file in `stream_enhanced/`. |

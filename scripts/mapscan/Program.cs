@@ -6,10 +6,10 @@
 //  mapscan <outdir> find <substr> [<substr> ...] -> found.txt: every archetype whose name contains a substring (name, bbMin, bbMax, size, txd, dd, ytyp), deduped by name
 //  mapscan <outdir> texindex                  -> tex_index.tsv: every texture (name, w, h, format, ytd path), to grep offline
 //  mapscan <outdir> mats                     -> materials.txt: collision material id -> name (ybn XML <Type value>)
-//  mapscan <outdir> export <filename> [...]   -> ydr/ydd/ytd/ybn/ymap/ytyp to CodeWalker XML (by game file name)
+//  mapscan <outdir> export <filename> [...]   -> ydr/ydd/ytd/ybn/ymap/ytyp/ynd (traffic paths) to CodeWalker XML (by game file name)
 //  mapscan xml2bin <in.xml|dir> <out file|dir> -> XML to binary; format from name (.ydr.xml .ybn.xml .ymap.xml .ytyp.xml
 //        .ytd.xml .ydd.xml .yft.xml .ymf.xml ...); dds read from <xmldir>/<name>/ or, if absent, beside the xml. Dir in -> every *.xml.
-//  mapscan bin2xml <in file|dir> <out dir>    -> binary (ydr ydd yft ybn ytd ymap ytyp ymf) to <out>/<name>.<ext>.xml; dds go to <out>/<name>/
+//  mapscan bin2xml <in file|dir> <out dir>    -> binary (ydr ydd yft ybn ytd ymap ytyp ynd ymf) to <out>/<name>.<ext>.xml; dds go to <out>/<name>/
 //        (names missing from the game's hash tables come out as hash_XXXXXXXX)
 using CodeWalker.GameFiles;
 using SharpDX;
@@ -121,6 +121,7 @@ else if (mode == "export") {
             else if (n.EndsWith(".ybn")) xml = YbnXml.GetXml(m.GetFile<YbnFile>(e));
             else if (n.EndsWith(".ymap")) xml = MetaXml.GetXml(m.GetFile<YmapFile>(e), out fn);
             else if (n.EndsWith(".ytyp")) xml = MetaXml.GetXml(m.GetFile<YtypFile>(e), out fn);
+            else if (n.EndsWith(".ynd")) xml = YndXml.GetXml(m.GetFile<YndFile>(e));
             File.WriteAllText(Path.Combine(sub, n + ".xml"), xml);
             done.Add(n);
             Console.WriteLine("wrote " + e.Path);
@@ -221,6 +222,7 @@ static void BinToXml(string path, string outDir)
     else if (n.EndsWith(".ybn")) { var o = RpfFile.GetResourceFile<YbnFile>(data); xml = YbnXml.GetXml(o); }
     else if (n.EndsWith(".ymap")) { var o = RpfFile.GetResourceFile<YmapFile>(data); xml = MetaXml.GetXml(o, out _); }
     else if (n.EndsWith(".ytyp")) { var o = RpfFile.GetResourceFile<YtypFile>(data); xml = MetaXml.GetXml(o, out _); }
+    else if (n.EndsWith(".ynd")) { var o = RpfFile.GetResourceFile<YndFile>(data); xml = YndXml.GetXml(o); }
     else if (n.EndsWith(".ymf")) { YmfFile o; if (data.Length > 4 && data[0] == (byte)'P' && data[1] == (byte)'S') { o = new YmfFile(); o.Load(data, new RpfBinaryFileEntry { Name = n }); } else o = RpfFile.GetResourceFile<YmfFile>(data); /* plain PSO (PSIN) or resource */ xml = MetaXml.GetXml(o, out _); }
     else throw new Exception("unsupported extension " + fn);
     File.WriteAllText(Path.Combine(outDir, fn + ".xml"), xml);
