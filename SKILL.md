@@ -156,6 +156,19 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
 - Removing a building's part (to cut a door) means re-streaming its ydr under the vanilla name and stripping the
   collision ybn (and its `hi@` twin) and occluders too: `fivem-mlo-workflow`, Inside a vanilla building.
 
+## Replacing a whole block (new ground that meets the vanilla roads)
+
+- Don't join new ground to the old ground's vertices or to road heights sampled half a metre out: kerbs and barriers put
+  that up to 0.8 m off. Take the old ground's outline, step it every metre, and snap each point to the surviving
+  road/terrain meshes with `BVHTree.find_nearest`; then snap midpoints again for corners. Check the line between points
+  the same way (under 3 cm almost everywhere on a 750 m edge).
+- Lay the site out in shapely: node all linework once, `polygonize`, `constrained_delaunay_triangles`, one height
+  function per vertex. Assert: triangle area equals the outline's area, and every edge used once lies on the outline.
+- Objects standing on the block go, but keep road pieces (`*_rd_*`, their origin can sit inside the block) and anything
+  within about 0.7 m of the edge (streetlights on the road barrier). Look at where each stair and ramp lands: a road
+  barrier in front of it is invisible in a plan.
+- Headless renders: pass Blender an absolute output path. A relative one can save to the drive root.
+
 ## Symptoms → causes
 
 | In game | Usual cause |
