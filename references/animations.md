@@ -43,6 +43,27 @@ Play it with `TaskPlayAnim` (flags: 1 loop, 16 upper body only, 32 the player ke
 = loop + upper body + control). Phase of a playing clip: `GetEntityAnimCurrentTime` (0..1), length
 `GetEntityAnimTotalTime` (ms).
 
+### A full-body clip from code (no armature; 12 clips built this way, 2026-12-19)
+
+Pose by numbers, solve in numpy, write the CodeWalker XML yourself, `mapscan xml2bin` it, read it back and compare.
+
+- The male and female freemode skeletons are the same from neck to toe: one clip set fits both.
+- The skeleton file has the ped facing -y (root turned 180 degrees). Clips have it facing +y: turn the root back before
+  you solve, but skin the preview mesh with the file's own bind.
+- Tracks a stock full-body clip has: rotation on every `SKEL_`, `IK_` and `PH_..Hand` bone, translation on `SKEL_ROOT`,
+  `IK_` and `PH_..Hand`, mover 5 = (0, 0, 1) and 6 = identity, 134 and 137-140 = 0. `RB_` and `MH_` bones have none: the
+  game drives them.
+- **A still rotation (`StaticQuaternion`) is stored without w, and w comes back positive.** Write every track with w >= 0 on
+  its first frame or those bones point the wrong way, with no error. Keep the sign steady between frames as well.
+- Pin feet or hands with two-bone IK to the same target in every clip. The game blends joint angles, not positions, so
+  blend the local rotations at a quarter, half and three quarters offline and measure the slip (18 mm was the worst here).
+- Give loops one shared length and one shared sway, and start each at the same phase (the 8th argument of `TaskPlayAnim`):
+  the change from one to the next then shows no jump.
+- Check which bones a borrowed clip really moves. A sports "idle" turned out to move one arm only; the legs were GTA's
+  normal standing idle, which is why they kept trying to turn and slide.
+- `SetEntityAnimSpeed` is local. A pose frozen with it can look different to other players; a clip that just plays does not
+  depend on it.
+
 ## See it without a game cycle
 
 - **Offline, seconds:** render the clip's frames from three sides in Blender's Workbench and join them in a grid:
