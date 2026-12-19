@@ -194,6 +194,7 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
 - Preview what the game will show: measure pixels of a known texture in a game shot, divide by the texture, and light the
   Blender preview with those sky levels. Measure up close, distance haze adds blue.
 - Audit the exported models for faces in the same plane facing the same way (under 4 mm apart): they flicker.
+- Lights baked in a model that make small bright pools with black between them: `FalloffExponent` is too high for floor light (32 to 256 is Rockstar's lamp look). 6 with a 28 to 60 m `Falloff` and a wide outer cone runs the pools together; raise the spot a little, not the intensity. For an open area with no lamp posts, put soft wide spots high on the building (cone 60, inner 5, intensity 4 from 22 m up), aimed short of the far edge, or the near edge of the cone shows as a line.
 - **Hot spots on tinted metal under your own spotlights:** set light flag bit 13 (8192, no specular) on those lights.
 - **The walking map (ynv) has to be rebuilt too**, or peds walk through the new building and stop at old walls.
   `mapscan export "navmesh[x][y].ynv"` and `xml2bin` handle it (same file in both editions). Rules that held:
