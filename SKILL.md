@@ -197,6 +197,7 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
 - Preview what the game will show: measure pixels of a known texture in a game shot, divide by the texture, and light the
   Blender preview with those sky levels. Measure up close, distance haze adds blue.
 - Audit the exported models for faces in the same plane facing the same way (under 6 mm apart): they flicker. Check them
+- A curved wall built from straight pieces needs shared (mitred) corners: pieces that each end square leave cracks of millimetres at every bend, seen up close as thin dashed lines. And before reporting a fault found in the files, check that a player can see it: faces behind another model don't count.
   **all placed together**, not one model at a time: an exterior's doorstep lay in the interior floor's plane, which no
   per-model check sees. Don't nudge surfaces apart: cut the hidden part out of the lower one (keep 1 mm under the edge), then
   shoot rays at every old face to prove no hole opened. Far copies need more: 9 cm between layers shown past 120 m.
