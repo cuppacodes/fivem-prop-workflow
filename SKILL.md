@@ -268,4 +268,5 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
 | White / untextured | Texture name not in the archetype's `textureDictionary` ytd (the name comes from `image.filepath`, `gta5-sollumz.md`). |
 | Faces backwards | World-entity rotation not inverted, or the "front" guessed from the name. |
 | Vanilla prop still there after removal | Another copy of the ymap (DLC / patchday, or another resource on the server) or its LOD ymap still streams it. |
+| A scripted door snaps to heading 0 when unlocked, then stays open | The bound's angular inertia is 0,0,0. `szio`'s `try_load_asset()` on a binary .ydr reads it as None and `save_asset()` writes zeros. After any szio edit of a door, copy the 12 inertia bytes back from the original or save from the XML, and compare them. |
 | Crash on Enhanced near it | > 127 geometries or too many materials in one model, or a gen8 file in `stream_enhanced/`. |
