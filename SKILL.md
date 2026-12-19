@@ -247,6 +247,7 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
 |---|---|
 | Prop invisible, or `CreateObject` returns 0 | ytyp not registered (`DLC_ITYP_REQUEST`), archetype name ≠ ydr name, gen8 file only on Enhanced, `lodDist` 0, or the same archetype name in two resources. |
 | Pops out too close, or vanishes at some angles | `lodDist` too small; wrong bb or bounding sphere in the ytyp (re-export so Sollumz recomputes them); or no lower LOD, so it disappears past HIGH's range. |
+| Pieces attached to a hidden prop vanish too | `SetEntityVisible(parent, false)` hides everything already attached to it. Hide the parent first, then `SetEntityVisible(piece, true)` on each piece, again every time you re-hide it. A test that only counts the pieces passes while nobody can see them: check `IsEntityVisible` and look at a picture. |
 | Invisible but still solid | Drawable failed to load (oversized or wrong-generation file) while the collision did. |
 | No collision | Composite flags empty, or the bound isn't inside the drawable. |
 | Knocked over or moves when it shouldn't | **Dynamic** archetype flag set. Clear it, or `FreezeEntityPosition` script-spawned props. |
