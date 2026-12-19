@@ -226,6 +226,12 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
 - **Run every AI test on an untouched street too.** `TaskFollowNavMeshToCoord` leaves 4 of 12 NPCs standing at a corner downtown
   on Rockstar's own map, so one that stops at a corner proves nothing. A route far longer than the straight way
   (`GetNavmeshRouteDistanceRemaining`) does: that is a broken link.
+- **Own doors** (19 Dec 2026, files read from the game, not yet swung in game): archetype `flags` 604110848 and `specialAttribute` 7 = swing, 5 = garage (tilts up, zero point in the middle of the leaf),
+  8 = slides sideways, 10 = slides up. Collision must be a Composite of `Box` children, never a triangle net (that one can't move). Zero point at the hinge.
+- **Cutting an opening into a finished building:** inside an interior the game doesn't draw the outside model, so the roof seen from a hall must be an object of the interior. Interiors also stop
+  drawing far away: keep the old fake window wall as a LOD parent with a tiny child, so it shows only past the child's `lodDist`. Prove "same from outside" by drawing both file sets in
+  software with back faces culled and comparing pixels (example: arena `hall_opening/check_views.py`, 10 views in 10 s).
+- Alchemist can crash (exit 0xC0000374) on a whole folder whose files each convert fine: convert one at a time.
 - **Emptying an interior's ymap does not remove its collision.** The game loads the interior's own ybn (`v_stadium.ybn` and `hi@v_stadium.ybn`
   for the old arena) by itself, invisible. Ship empty copies of both. After any removal, sweep the whole site in game with capsules at
   body height and compare with your own collision: every picture looked right while peds stopped at things nobody could see.
