@@ -57,6 +57,9 @@ Pose by numbers, solve in numpy, write the CodeWalker XML yourself, `mapscan xml
   its first frame or those bones point the wrong way, with no error. Keep the sign steady between frames as well.
 - Pin feet or hands with two-bone IK to the same target in every clip. The game blends joint angles, not positions, so
   blend the local rotations at a quarter, half and three quarters offline and measure the slip (18 mm was the worst here).
+- Left and right are mirrored, so some turns change sign: fingers close on local -z on the left hand and +z on the right,
+  forearm twist (local x) flips too, both thumbs turn the same way. The rest pose is already a half curled, relaxed hand:
+  add 0 to 11 degrees a joint, not 30. Check by posing both arms alike and comparing mirrored bone positions.
 - Give loops one shared length and one shared sway, and start each at the same phase (the 8th argument of `TaskPlayAnim`):
   the change from one to the next then shows no jump.
 - Check which bones a borrowed clip really moves. A sports "idle" turned out to move one arm only; the legs were GTA's
