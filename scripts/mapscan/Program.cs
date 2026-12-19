@@ -216,6 +216,9 @@ static void BinToXml(string path, string outDir)
     var data = File.ReadAllBytes(path);
     var tex = Path.Combine(outDir, Path.GetFileNameWithoutExtension(fn));
     string xml;
+    // Enhanced and Legacy models differ only in the header's version; read in the wrong mode they come out empty, without an error
+    int ver = data.Length > 8 ? BitConverter.ToInt32(data, 4) : 0;
+    RpfManager.IsGen9 = ((n.EndsWith(".ydr") || n.EndsWith(".ydd")) && ver == 159) || (n.EndsWith(".yft") && ver == 171) || (n.EndsWith(".ytd") && ver == 5);
     if (n.EndsWith(".ydr")) { var o = RpfFile.GetResourceFile<YdrFile>(data); xml = YdrXml.GetXml(o, tex); }
     else if (n.EndsWith(".ydd")) { var o = RpfFile.GetResourceFile<YddFile>(data); xml = YddXml.GetXml(o, tex); }
     else if (n.EndsWith(".yft")) { var o = RpfFile.GetResourceFile<YftFile>(data); xml = YftXml.GetXml(o, tex); }
