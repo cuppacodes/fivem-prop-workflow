@@ -5,12 +5,12 @@ description: Props for FiveM / GTA V Enhanced - find and reuse vanilla props fir
 
 # FiveM prop workflow
 
-For personal interiors and exteriors, use [Rivo MLO](../rivo-mlo/SKILL.md). The team interior workflow is
+For personal interiors and exteriors, use `rivo-mlo` (if installed). The team interior workflow is
 [fivem-mlo-workflow](https://github.com/cuppacodes/fivem-mlo-workflow). Vehicles use `fivem-vehicle-workflow`.
 See the [shared Blender / Sollumz reference](../blender/references/gta5-sollumz.md) for export facts.
 
-Before handback, run [review-gate](../review-gate/SKILL.md) and record its checks and render paths for review.
-Then run [stop-check](../stop-check/SKILL.md) and resolve or record each audit finding and log error.
+Before handback, run `review-gate` (if installed) and record its checks and render paths for review.
+Then run `stop-check` (if installed) and resolve or record each audit finding and log error.
 
 **Texture sizes: game defaults.** Use the size vanilla uses for the same kind of asset (check a vanilla one first); no cap of our own.
 
@@ -26,8 +26,7 @@ new model or texture only then, and say which and why. GTA ships tens of thousan
 2. `dotnet run --project scripts/mapscan -- <outdir> <mode> <args>`. Copy `scripts/` out of any downloads folder
    first, and keep game dumps out of repos (they are Rockstar's data).
    On the user's PC it is already built: run `scripts/mapscan/bin/Release/net8.0/mapscan.exe <outdir> <mode> <args>`
-   with `GTA5_DIR` set to the GTA V Enhanced install folder. The user's path is in the private skills README under
-   [This PC](../README.md#this-pc). mapscan sees `GTA5_Enhanced.exe` there and reads the game in Enhanced (gen9) mode; pointed at a Legacy install it reads
+   with `GTA5_DIR` set to the GTA V Enhanced install folder. mapscan sees `GTA5_Enhanced.exe` there and reads the game in Enhanced (gen9) mode; pointed at a Legacy install it reads
    Legacy. Use Enhanced, so every result exists in the game the build ships to. Don't search the disk for it. Each
    game-mode run loads the whole game and takes minutes, so batch names into one run.
 
@@ -68,7 +67,7 @@ bar, fast-food or bathroom pieces), so build one as a custom built-in piece. A f
 Keep custom props, your own textures and reusable build tools in a parts library repo of their own, not inside one
 resource's build: one standalone module per part, with its frame, material keys, tri budget and a self-check that
 builds it, pulled into each build (a submodule at `parts/`), so the next build reuses it. Rockstar's files never go in
-it. If the user keeps one, a private `parts-library` skill says where.
+it. The `asset-library` skill (if installed) says where to keep reusable assets.
 
 | File | Must have |
 |---|---|
@@ -150,8 +149,8 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
 
 ## Removing vanilla props
 
-These recipes cover manual map builds. For personal site edits, use [Rivo MLO](../rivo-mlo/SKILL.md)
-or [Rivo GTA Terrain](../rivo-gta-terrain/SKILL.md).
+These recipes cover manual map builds. For personal site edits, use `rivo-mlo` (if installed)
+or `rivo-gta-terrain` (if installed).
 
 - **Map override:** stream an edited copy of the ymap that holds the entity, under the same name. `mapscan near` lists
   every copy of a ymap in the area (base, patchday and DLC). Override every copy that places the entity: in one build
@@ -169,7 +168,7 @@ or [Rivo GTA Terrain](../rivo-gta-terrain/SKILL.md).
 
 ## Whole-block terrain and MLO exteriors
 
-Use [Rivo GTA Terrain](../rivo-gta-terrain/SKILL.md) for personal terrain and [Rivo MLO](../rivo-mlo/SKILL.md)
+Use `rivo-gta-terrain` (if installed) for personal terrain and `rivo-mlo` (if installed)
 for personal MLO exteriors. For manual replacement builds, see [manual site notes](references/manual-sites.md).
 
 ## Symptoms → causes

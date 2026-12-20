@@ -71,8 +71,8 @@ in CodeWalker and compare the tracks.
 ## See it without a game cycle
 
 - **Offline:** render seven phases of the clip from three sides in Blender Workbench. Save each PNG with a
-  distinct name starting with `view_`. Use [review-gate's sheet.py](../../review-gate/scripts/sheet.py) to make
-  a contact sheet. Use orange skin, a grey prop and blue screens so intersections show.
+  distinct name starting with `view_`. Make a contact sheet with `scripts/sheet.py` from `review-gate` (if installed).
+  Use orange skin, a grey prop and blue screens so intersections show.
 - **In game, exact:** freeze the clip at a phase and photograph it. `ctl.sh animt <phase>` (fivem-local-harness;
   `SetEntityAnimSpeed` 0 then `SetEntityAnimCurrentTime`) works on any clip; [film.sh](../../fivem-local-harness/film.sh) steps it and joins the screenshots
   into one sheet. A resource that drives the clip itself needs its own scrub so linked parts follow the clip's sync window.
