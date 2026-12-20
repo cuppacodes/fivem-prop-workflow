@@ -5,7 +5,7 @@ inventing one.
 
 ## Read a vanilla clip dictionary
 
-`scripts/ycd_dump.ps1 -Match cellphone -Out <dir>` writes every `.ycd` whose name contains the text as CodeWalker XML
+`scripts/ycd_dump.ps1 -Match cellphone -Out <dir> -Gta <Legacy GTA V folder>` writes every `.ycd` whose name contains the text as CodeWalker XML
 (`YcdXml.GetXml`; the legacy GTA V install, the game's keys come from its exe). It needs only CodeWalker.Core.dll from a
 release download, no .NET SDK. The XML has `<Clips>` (what the game plays by name) and `<Animations>` (the raw tracks).
 Keep the dumps out of repos.
@@ -35,9 +35,9 @@ shoulder stays put while the hand reaches. Key the clavicle (follow the hand par
 
 Blender + Sollumz (it imports and exports YCD as CodeWalker XML; its docs pages for YCD are still to-do): armature with
 the ped skeleton, one action per clip, bone rotations keyed (quaternion), the clip's frame range and rate set, export to
-`<name>.ycd.xml`, then CodeWalker's `XmlMeta.GetYcdData` makes the binary (the whip_phone `tools/prop/ycd_to_bin.ps1`
-is a 15-line example). The binary goes in `stream_enhanced/` (Enhanced); a changed streamed clip needs a full game quit
-and rejoin, not a resource restart.
+`<name>.ycd.xml`. Convert with `mapscan xml2bin <name>.ycd.xml <name>.ycd` from the
+[prop workflow](../SKILL.md). Put the binary in `stream_enhanced/` for Enhanced. After changing a streamed clip,
+quit the game and rejoin.
 
 Play it with `TaskPlayAnim` (flags: 1 loop, 16 upper body only, 32 the player keeps control, 2 hold the last frame; 49
 = loop + upper body + control). Phase of a playing clip: `GetEntityAnimCurrentTime` (0..1), length
@@ -45,7 +45,8 @@ Play it with `TaskPlayAnim` (flags: 1 loop, 16 upper body only, 32 the player ke
 
 ### A full-body clip from code (no armature; 12 clips built this way, 2026-12-19)
 
-Pose by numbers, solve in numpy, write the CodeWalker XML yourself, `mapscan xml2bin` it, read it back and compare.
+Pose by numbers, solve in numpy, write the CodeWalker XML yourself, convert it with `mapscan xml2bin`, then export the binary back to XML
+in CodeWalker and compare the tracks.
 
 - The male and female freemode skeletons are the same from neck to toe: one clip set fits both.
 - The skeleton file has the ped facing -y (root turned 180 degrees). Clips have it facing +y: turn the root back before
@@ -69,13 +70,12 @@ Pose by numbers, solve in numpy, write the CodeWalker XML yourself, `mapscan xml
 
 ## See it without a game cycle
 
-- **Offline, seconds:** render the clip's frames from three sides in Blender's Workbench and join them in a grid:
-  whip_phone's `tools/prop/sheet.py <clip|all> [frames] [size]` (renderer `contact_sheet.py`). One clip, 7 frames,
-  3 sides, about 4 s. Skin orange, the prop grey, screens blue so a finger through glass shows.
+- **Offline:** render seven phases of the clip from three sides in Blender Workbench. Save each PNG with a
+  distinct name starting with `view_`. Use [review-gate's sheet.py](../../review-gate/scripts/sheet.py) to make
+  a contact sheet. Use orange skin, a grey prop and blue screens so intersections show.
 - **In game, exact:** freeze the clip at a phase and photograph it. `ctl.sh animt <phase>` (fivem-local-harness;
-  `SetEntityAnimSpeed` 0 then `SetEntityAnimCurrentTime`) works on any clip; `film.sh` steps it and joins the screenshots
-  into one sheet. A resource that drives the clip itself needs its own scrub (whip_phone: `/phoneprop scrub <clip> <phase>`,
-  which also puts the lid where the clip's sync window says).
+  `SetEntityAnimSpeed` 0 then `SetEntityAnimCurrentTime`) works on any clip; [film.sh](../../fivem-local-harness/film.sh) steps it and joins the screenshots
+  into one sheet. A resource that drives the clip itself needs its own scrub so linked parts follow the clip's sync window.
 - The game and Blender disagree about: how the shirt sleeve and the arm mesh meet at the shoulder (the open end of
   the arm shows when the shoulder does not follow the hand), the real head IK (the ped's own look-at adds on top of the
   clip), and the camera. Look in the game before calling a clip right.

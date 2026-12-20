@@ -1,15 +1,16 @@
 ---
 name: fivem-prop-workflow
-description: Props for FiveM / GTA V Enhanced - find and reuse vanilla props first (bundled CodeWalker.Core tool mapscan - search every archetype by name and size, export game files to XML, find which ytd holds a texture, xml2bin / bin2xml), make a custom prop (ydr / yft, texture dictionary, ytyp archetype, embedded collision, fxmanifest registration), place props in world ymaps or from scripts, remove or hide vanilla props, shaders that work for custom pieces, a build-from-code method with automated model audits (see-through, z-fighting, floating parts, LODs, file size), and a symptom table. Use when making, placing, spawning or removing a prop, dressing an exterior (roof, deck, yard), "prop is invisible / has no collision / floats", or picking vanilla models for an MLO or vehicle build.
+description: Props for FiveM / GTA V Enhanced - find and reuse vanilla props first (bundled CodeWalker.Core tool mapscan - search every archetype by name and size, export game files to XML, find which ytd holds a texture, xml2bin / bin2xml), make a custom prop (ydr / yft, texture dictionary, ytyp archetype, embedded collision, fxmanifest registration), place props in world ymaps or from scripts, remove or hide vanilla props, shaders that work for custom pieces, a build-from-code method with automated model audits (see-through, z-fighting, floating parts, LODs, file size), and a symptom table. Use when making, spawning a prop, placing or removing it in a manual build, "prop is invisible / has no collision / floats", or picking vanilla models for a vehicle build.
 ---
 
 # FiveM prop workflow
 
-Vehicles and interiors build on this: `fivem-vehicle-workflow`, `fivem-mlo-workflow`. Blender / Sollumz export facts
-(texture names, dictionaries, previews, gen9, limits): `blender` skill, `references/gta5-sollumz.md`.
+For personal interiors and exteriors, use [Rivo MLO](../rivo-mlo/SKILL.md). The team interior workflow is
+[fivem-mlo-workflow](https://github.com/cuppacodes/fivem-mlo-workflow). Vehicles use `fivem-vehicle-workflow`.
+See the [shared Blender / Sollumz reference](../blender/references/gta5-sollumz.md) for export facts.
 
-Before you hand back or call a prop done, run the `stop-check` skill (if installed): fix every audit finding and log
-error, or list it as open with a reason and who decides.
+Before handback, run [review-gate](../review-gate/SKILL.md) and record its checks and render paths for review.
+Then run [stop-check](../stop-check/SKILL.md) and resolve or record each audit finding and log error.
 
 **Texture sizes: game defaults.** Use the size vanilla uses for the same kind of asset (check a vanilla one first); no cap of our own.
 
@@ -25,8 +26,8 @@ new model or texture only then, and say which and why. GTA ships tens of thousan
 2. `dotnet run --project scripts/mapscan -- <outdir> <mode> <args>`. Copy `scripts/` out of any downloads folder
    first, and keep game dumps out of repos (they are Rockstar's data).
    On the user's PC it is already built: run `scripts/mapscan/bin/Release/net8.0/mapscan.exe <outdir> <mode> <args>`
-   with `GTA5_DIR=D:\SteamLibrary\steamapps\common\Grand Theft Auto V Enhanced`, the game the user plays. mapscan
-   sees `GTA5_Enhanced.exe` there and reads the game in Enhanced (gen9) mode; pointed at a Legacy install it reads
+   with `GTA5_DIR` set to the GTA V Enhanced install folder. The user's path is in the private skills README under
+   [This PC](../README.md#this-pc). mapscan sees `GTA5_Enhanced.exe` there and reads the game in Enhanced (gen9) mode; pointed at a Legacy install it reads
    Legacy. Use Enhanced, so every result exists in the game the build ships to. Don't search the disk for it. Each
    game-mode run loads the whole game and takes minutes, so batch names into one run.
 
@@ -101,14 +102,14 @@ Common vanilla flag values (Sollumz `flagN` = bit N−1):
   **Water surface** preset (`MAP_RIVER`), as prop_hottub2 does. No flags = everything walks through it. Give each
   collision material a real material type (wood, metal, glass) for sounds, bullet holes and footsteps.
 - **Glass:** `glass.sps` as prop_yacht_table_03 uses, plus shoot-through glass collision. Window panes in a
-  building use `glass_env.sps` instead (`fivem-mlo-workflow`, Real windows).
+  building use `glass_env.sps` instead (see Rivo MLO for Rivo interiors, [fivem-mlo-workflow](https://github.com/cuppacodes/fivem-mlo-workflow) for manual ones).
 - **Other shaders that work for custom pieces:** `water_fountain.sps` (as prop_hottub2, no textures);
   `emissivenight.sps` glows at night only (a multiplier of ~4 keeps a warm colour, 12 blows out to white).
 - **Big static geometry** (a deck, a roof extension): author it world-aligned, place the entity at the site origin
   with identity rotation (no quaternion to get wrong). A standalone world-space ybn with map collision flags and room
   ID 0 loads by itself like any static ybn.
 - **Memory:** FiveM warns above 16 MiB per streamed file (a community table: blue under 32, yellow under 48, red over
-  64 MiB). Big ytds are the usual culprit: shrink textures or split dictionaries.
+  64 MiB). For large YTDs, omit unused maps or split the dictionary. Match texture sizes to a vanilla asset of the same kind.
 
 ## Building models from code
 
@@ -119,7 +120,7 @@ pairs), hidden-face strip, LOD construction, file size and gotchas:
 
 ## Animations
 
-A prop a ped holds or an emote needs a clip dictionary (ycd). Read Rockstar's first (`scripts/ycd_dump.ps1` dumps any stock
+A prop a ped holds or an emote needs a clip dictionary (ycd). Read Rockstar's first (`scripts/ycd_dump.ps1 -Gta $env:GTA5_DIR` dumps any stock
 ycd to XML: how the phone clips key the clavicle, neck and head and put the phone in the hand with a tag, not a
 track), build yours in Blender + Sollumz, preview in seconds, then check the game: [references/animations.md](references/animations.md).
 
@@ -149,6 +150,9 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
 
 ## Removing vanilla props
 
+These recipes cover manual map builds. For personal site edits, use [Rivo MLO](../rivo-mlo/SKILL.md)
+or [Rivo GTA Terrain](../rivo-gta-terrain/SKILL.md).
+
 - **Map override:** stream an edited copy of the ymap that holds the entity, under the same name. `mapscan near` lists
   every copy of a ymap in the area (base, patchday and DLC). Override every copy that places the entity: in one build
   only the heist DLC's `hei_*` copy mattered, in another emptying only `hei_*` left the object in place. Also check the LOD / SLOD ymaps: a removed object can still
@@ -161,98 +165,12 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
   client only (network players still see it); undo with `RemoveModelHide`. `CreateModelSwap` swaps one object model for
   another in a sphere (objects only, also local).
 - Removing a building's part (to cut a door) means re-streaming its ydr under the vanilla name and stripping the
-  collision ybn (and its `hi@` twin) and occluders too: `fivem-mlo-workflow`, Inside a vanilla building.
+  collision ybn (and its `hi@` twin) and occluders too: see [fivem-mlo-workflow](https://github.com/cuppacodes/fivem-mlo-workflow) for manual builds.
 
-## Replacing a whole block (new ground that meets the vanilla roads)
+## Whole-block terrain and MLO exteriors
 
-- Don't join new ground to the old ground's vertices or to road heights sampled half a metre out: kerbs and barriers put
-  that up to 0.8 m off. Take the old ground's outline, step it every metre, and snap each point to the surviving
-  road/terrain meshes with `BVHTree.find_nearest`; then snap midpoints again for corners. Check the line between points
-  the same way (under 3 cm almost everywhere on a 750 m edge).
-- Lay the site out in shapely: node all linework once, `polygonize`, `constrained_delaunay_triangles`, one height
-  function per vertex. Assert: triangle area equals the outline's area, and every edge used once lies on the outline.
-  Those two pass even when zones leak into each other: never filter out tiny line pieces after noding (it opens the
-  kerb lines), and assert that no road triangle wider than the kerb face changes height.
-- Objects standing on the block go, but keep road pieces (`*_rd_*`, their origin can sit inside the block) and anything
-  within about 0.7 m of the edge (streetlights on the road barrier). Look at where each stair and ramp lands: a road
-  barrier in front of it is invisible in a plan.
-- **Two resources streaming the same file:** the client uses the copy from the resource whose NAME is later
-  in the alphabet. Start order and restarts don't change it (tested on Enhanced). Put merged copies in a small resource of
-  their own named `zz_...`.
-  To see which copy a client really uses: `%LOCALAPPDATA%/FiveM for GTAV Enhanced/servercache/*/<hash>/files.json` lists
-  each resource's files; a listed file that never appears on disk there was never used.
-- **Hiding a far model:** `lodDist` 1 is not enough, the parent's `childLodDist` overrides it and the model still draws.
-  Also scale the entity to 0.001. Don't delete it: `parentIndex` in other ymaps counts on its place in the list.
-- **Is the old tree or prop really gone?** `GetClosestObjectOfType` / `DoesObjectOfTypeExistAtCoords` miss map trees. Stand
-  within a few metres and shoot a short ray through each trunk, with some trees you know are there as the control.
-- **Light on your own models:** the game gives faces that look down about a quarter of the ambient light. Don't darken
-  undersides again in the vertex colour (R = natural ambient, G = artificial, B = glow, 255 on emissive faces), or a
-  leaning wall goes near black in shade. `emissivenight` starts late at night; for dusk or a lit lobby by day use `emissive`.
-- **A lit wall behind glass, day and night:** one `emissive` strength has to serve both. Around 7 worked for a pale wall
-  (3 is dull at midday, 12 and up burns out at night). To pick one, split the wall into strips with different
-  `emissiveMultiplier` values and shoot it at 12:00, 20:00 and 23:00 in one run. Don't point its normals up to catch
-  daylight: it goes blotchy and stops taking light from nearby lamps.
-- **Tinting a DXT texture** by scaling its block colours makes green or pink patches: red and blue have 32 steps, green 64.
-  For greys, work out one brightness per colour and set all three channels from it.
-- Preview what the game will show: measure pixels of a known texture in a game shot, divide by the texture, and light the
-  Blender preview with those sky levels. Measure up close, distance haze adds blue.
-- Audit the exported models for faces in the same plane facing the same way (under 6 mm apart): they flicker. Check them
-- A curved wall built from straight pieces needs shared (mitred) corners: pieces that each end square leave cracks of millimetres at every bend, seen up close as thin dashed lines. And before reporting a fault found in the files, check that a player can see it: faces behind another model don't count.
-  **all placed together**, not one model at a time: an exterior's doorstep lay in the interior floor's plane, which no
-  per-model check sees. Don't nudge surfaces apart: cut the hidden part out of the lower one (keep 1 mm under the edge), then
-  shoot rays at every old face to prove no hole opened. Far copies need more: 9 cm between layers shown past 120 m.
-- Lights baked in a model that make small bright pools with black between them: `FalloffExponent` is too high for floor light (32 to 256 is Rockstar's lamp look). 6 with a 28 to 60 m `Falloff` and a wide outer cone runs the pools together; raise the spot a little, not the intensity. For an open area with no lamp posts, put soft wide spots high on the building (cone 60, inner 5, intensity 4 from 22 m up), aimed short of the far edge, or the near edge of the cone shows as a line.
-- **Hot spots on tinted metal under your own spotlights:** set light flag bit 13 (8192, no specular) on those lights.
-- **The walking map (ynv) has to be rebuilt too**, or peds walk through the new building and stop at old walls.
-  `mapscan export "navmesh[x][y].ynv"` and `xml2bin` handle it (same file in both editions). Rules that held:
-  - Patches outside the site keep their index: neighbour tiles refer to them by number. Reuse the freed numbers for yours.
-  - A patch may not cross a 150 m tile line. Unlinked edge = `16383:16383` with edge flags `1:0, 1:1`.
-  - Flags: pavement `4 0 33`, road `0 0 2`, other flat ground `0 0 1`, grass `0 0 0`. One-way links are normal in vanilla.
-  - Find obstacles in the real collision, but judge **stairs against their own slope**: against the ground beside them every
-    riser looks like a wall and the whole flight is closed off.
-  - A link into the next tile needs edge flags `0:N, 0:4` (every one of 1,897 in the game's files) and its patch flag 4 in the
-    third number. `N` is twice the quarter metres from the edge's first corner to the nearest wall, 31 quarters at most.
-  - Don't cut holes for bollards and lamp posts: a row of them closes the way. Peds step round.
-  - "Every place is connected" proves little, since a stair's foot also connects by the street. Assert a way *straight along* each
-    stair and ramp, and look at a drawn map of the patches.
-- **Traffic paths (ynd):** cars drive ~2.7 m right of the line between two nodes and round the corners off. Check that offset
-  line against walls in both directions; a wall end 3.7 m from the node line still caught every car on the way out.
-- **Test on foot and by AI, not only by pictures:** walk each stair both ways, send a ped by `TaskFollowNavMeshToCoord`, drive
-  a car in *and out* with `TaskVehicleDriveToCoordLongrange`, climb the stage. A 0.4 m wall across the top of a stair, a stage
-  with no steps and a blocked car park exit all looked fine in every render.
-  `TaskFollowNavMeshToCoord` **teleports the ped to the goal at its timeout**: one jump of more than 3 m in the track is a fail.
-- **If the collision build drops small triangles, shoot rays down on every stair tread afterwards.** A filter meant for window
-  bars took the treads off a stage stair: it looked right and nobody could climb it.
-- **Run every AI test on an untouched street too.** `TaskFollowNavMeshToCoord` leaves 4 of 12 NPCs standing at a corner downtown
-  on Rockstar's own map, so one that stops at a corner proves nothing. A route far longer than the straight way
-  (`GetNavmeshRouteDistanceRemaining`) does: that is a broken link.
-- **Own doors** (19 Dec 2026, files read from the game, not yet swung in game): archetype `flags` 604110848 and `specialAttribute` 7 = swing, 5 = garage (tilts up, zero point in the middle of the leaf),
-  8 = slides sideways, 10 = slides up. Collision must be a Composite of `Box` children, never a triangle net (that one can't move). Zero point at the hinge.
-- **Cutting an opening into a finished building:** inside an interior the game doesn't draw the outside model, so the roof seen from a hall must be an object of the interior. Interiors also stop
-  drawing far away: keep the old fake window wall as a LOD parent with a tiny child, so it shows only past the child's `lodDist`. Prove "same from outside" by drawing both file sets in
-  software with back faces culled and comparing pixels (example: arena `hall_opening/check_views.py`, 10 views in 10 s).
-- Alchemist can crash (exit 0xC0000374) on a whole folder whose files each convert fine: convert one at a time.
-- **Emptying an interior's ymap does not remove its collision.** The game loads the interior's own ybn (`v_stadium.ybn` and `hi@v_stadium.ybn`
-  for the old arena) by itself, invisible. Ship empty copies of both. After any removal, sweep the whole site in game with capsules at
-  body height and compare with your own collision: every picture looked right while peds stopped at things nobody could see.
-  Same for old **trees**: their trunks (capsules) and bushes are baked into the area's road ybn files (`sp1_rd_1.ybn`, `hi@sp1_rd_0.ybn`...),
-  not into the tree. Export those ybn files and take out the pieces inside the site; bark and leaf are materials 54, 50 and 52.
-  Editing a vanilla ybn has two silent traps. **Alchemist** writes a 0-byte file, and still exits 0 even with `--fail-on-error`, when a
-  Box is a hair off square (`BOUND_GEOM_BOX_NOT_RECTANGULAR`; many of Rockstar's are): write boxes as 12 triangles and check for empty
-  output. An empty ybn falls back to the vanilla one, so the game looks almost right. **CodeWalker** takes the box from the polygons still
-  in use but measures corners from `GeometryCenter`, so after removing pieces far corners get cut off by metres: drop unused vertices,
-  renumber, and put the centre in the middle of the rest. Always read the final file back (`bin2xml`) and compare every polygon's place.
-- **ynv tiles replaced by a DLC** (`ContentFlags` has `Unknown8, Unknown16`) are joined to older neighbours again at load, only through
-  two-corner connector patches: own patch -> connector (`0:0, 0:4`), connector -> neighbour (`0:0, 0:4`) and -> own patch (`0:0, 0:0`). Without them peds
-  walked up a stair over that tile line but never down.
-- **Parked-car generators** don't spawn from a ymap that also holds far (LOD) models; in the ordinary props ymap they do.
-- **Swinging gate from a vanilla leaf:** check how the door system moves it before you build on it. `prop_facgate_08` has its
-  pivot at the hinge and the door flag, yet the game SLIDES it. Keep it locked there, freeze it, and turn it yourself with
-  `SetEntityHeading` + `SetEntityCoordsNoOffset` each frame (it turns round its middle otherwise), stopping for anyone in the way.
-  For the lock on WHIP: create both leaves with `CreateDoor`, then call `LinkDoors(first, second)`. `linkedDoorId` on create
-  links one way only, so a press on the first leaf moves it alone.
-- **Search the server's scripts for positions inside the site** (configs, not only maps): an NPC or shop ends up inside the new walls.
-- Headless renders: pass Blender an absolute output path. A relative one can save to the drive root.
+Use [Rivo GTA Terrain](../rivo-gta-terrain/SKILL.md) for personal terrain and [Rivo MLO](../rivo-mlo/SKILL.md)
+for personal MLO exteriors. For manual replacement builds, see [manual site notes](references/manual-sites.md).
 
 ## Symptoms → causes
 
@@ -265,7 +183,7 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
 | No collision | Composite flags empty, or the bound isn't inside the drawable. |
 | Knocked over or moves when it shouldn't | **Dynamic** archetype flag set. Clear it, or `FreezeEntityPosition` script-spawned props. |
 | Floats or sinks | Origin not at the base, or bbMin.z ignored by the placement maths. |
-| White / untextured | Texture name not in the archetype's `textureDictionary` ytd (the name comes from `image.filepath`, `gta5-sollumz.md`). |
+| White / untextured | Texture name not in the archetype's `textureDictionary` ytd (the name comes from `image.filepath`, the [shared Sollumz reference](../blender/references/gta5-sollumz.md)). |
 | Faces backwards | World-entity rotation not inverted, or the "front" guessed from the name. |
 | Vanilla prop still there after removal | Another copy of the ymap (DLC / patchday, or another resource on the server) or its LOD ymap still streams it. |
 | A scripted door snaps to heading 0 when unlocked, then stays open | The bound's angular inertia is 0,0,0. `szio`'s `try_load_asset()` on a binary .ydr reads it as None and `save_asset()` writes zeros. After any szio edit of a door, copy the 12 inertia bytes back from the original or save from the XML, and compare them. |

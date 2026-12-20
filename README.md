@@ -19,7 +19,7 @@ These skills point at each other by name; install the ones you need:
 
 - [blender](https://github.com/cuppacodes/blender-skill)
 - [fivem-vehicle-workflow](https://github.com/cuppacodes/fivem-vehicle-workflow)
-- [fivem-mlo-workflow](https://github.com/cuppacodes/fivem-mlo-workflow)
+- Rivo MLO (the Rivo Toolkit skill, when installed beside this one) for Rivo interiors
 
 Rockstar's way is the default: check a vanilla asset instead of guessing. Keep game dumps out of repos (they are
 Rockstar's data).
