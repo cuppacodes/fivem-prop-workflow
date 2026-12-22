@@ -1,7 +1,7 @@
 # Dump vanilla .ycd clip dictionaries to CodeWalker XML, to read how Rockstar builds a clip (bones, tracks, tags).
 #   powershell -NoProfile -File ycd_dump.ps1 -Match <substring of the .ycd name> -Out <dir> -Gta <Legacy GTA V folder> [-CodeWalker <folder>]
 # Windows PowerShell 5.1 (CodeWalker.Core is .NET Framework). -Gta is the LEGACY install; -CodeWalker a folder with
-# CodeWalker.Core.dll (a release download). Every update / dlcpacks copy of a match is written, so the newest of two
+# CodeWalker.Core.dll (a release download; default: the first one found under Downloads). Every update / dlcpacks copy of a match is written, so the newest of two
 # same-named files may overwrite an older: read the printed path. Keep the dumps out of repos: they are Rockstar's data.
 param(
     [string]$Match = 'cellphone',
@@ -9,9 +9,10 @@ param(
     [Parameter(Mandatory = $true)]
     [ValidateNotNullOrEmpty()]
     [string]$Gta,
-    [string]$CodeWalker = "$env:USERPROFILE\Downloads\1cfcd8-CodeWalker30_dev46\CodeWalker30_dev46"
+    [string]$CodeWalker = (Get-ChildItem "$env:USERPROFILE\Downloads" -Recurse -Depth 3 -Filter CodeWalker.Core.dll -ErrorAction SilentlyContinue | Select-Object -First 1).DirectoryName
 )
 $ErrorActionPreference = 'Stop'
+if (-not $CodeWalker) { throw 'CodeWalker.Core.dll not found: pass -CodeWalker <folder>' }
 New-Item -ItemType Directory -Force $Out | Out-Null
 Set-Location $CodeWalker
 $asm = [Reflection.Assembly]::UnsafeLoadFrom((Join-Path $CodeWalker 'CodeWalker.Core.dll'))
