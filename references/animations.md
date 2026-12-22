@@ -6,8 +6,8 @@ inventing one.
 ## Read a vanilla clip dictionary
 
 `scripts/ycd_dump.ps1 -Match cellphone -Out <dir> -Gta <Legacy GTA V folder>` writes every `.ycd` whose name contains the text as CodeWalker XML
-(`YcdXml.GetXml`; the legacy GTA V install, the game's keys come from its exe). It needs only CodeWalker.Core.dll from a
-release download, no .NET SDK. The XML has `<Clips>` (what the game plays by name) and `<Animations>` (the raw tracks).
+(`YcdXml.GetXml`; the Legacy install, the game's keys come from its exe). It needs only CodeWalker.Core.dll from a
+release download, no .NET SDK: it looks under Downloads, or pass `-CodeWalker <folder>`. The XML has `<Clips>` (what the game plays by name) and `<Animations>` (the raw tracks).
 Keep the dumps out of repos.
 
 What a stock clip is made of (read from `cellphone@.ycd`, 2026-12-14):

@@ -1,6 +1,6 @@
 ---
 name: fivem-prop-workflow
-description: Props for FiveM / GTA V Enhanced - find and reuse vanilla props first (bundled CodeWalker.Core tool mapscan - search every archetype by name and size, export game files to XML, find which ytd holds a texture, xml2bin / bin2xml), make a custom prop (ydr / yft, texture dictionary, ytyp archetype, embedded collision, fxmanifest registration), place props in world ymaps or from scripts, remove or hide vanilla props, shaders that work for custom pieces, a build-from-code method with automated model audits (see-through, z-fighting, floating parts, LODs, file size), and a symptom table. Use when making, spawning a prop, placing or removing it in a manual build, "prop is invisible / has no collision / floats", or picking vanilla models for a vehicle build.
+description: Props for FiveM / GTA V Enhanced - find and reuse vanilla props first (bundled tool mapscan - search every archetype by name and size, export game files to XML, find which ytd holds a texture, xml2bin / bin2xml), make a custom prop (ydr / yft, ytd, ytyp archetype, embedded collision, fxmanifest), place props in world ymaps or from scripts, remove or hide vanilla props, ped animations (ycd) for held props, a build-from-code method with model audits (see-through, z-fighting, floating parts, LODs, file size), and a symptom table. Use when making or spawning a prop, placing or removing one in a manual (non-Rivo) build, picking vanilla models for a vehicle build, converting GTA files with mapscan, or when a prop is invisible, dark at night, has no collision, floats or falls over.
 ---
 
 # FiveM prop workflow
@@ -25,10 +25,11 @@ new model or texture only then, and say which and why. GTA ships tens of thousan
    `-p:CodeWalkerDir=...`), and set `GTA5_DIR` to the GTA V install for the game modes.
 2. `dotnet run --project scripts/mapscan -- <outdir> <mode> <args>`. Copy `scripts/` out of any downloads folder
    first, and keep game dumps out of repos (they are Rockstar's data).
-   On the user's PC it is already built: run `scripts/mapscan/bin/Release/net8.0/mapscan.exe <outdir> <mode> <args>`
-   with `GTA5_DIR` set to the GTA V Enhanced install folder. mapscan sees `GTA5_Enhanced.exe` there and reads the game in Enhanced (gen9) mode; pointed at a Legacy install it reads
-   Legacy. Use Enhanced, so every result exists in the game the build ships to. Don't search the disk for it. Each
-   game-mode run loads the whole game and takes minutes, so batch names into one run.
+   If it is already built, run `scripts/mapscan/bin/Release/net8.0/mapscan.exe <outdir> <mode> <args>` directly.
+   `xml2bin` / `bin2xml` take no `<outdir>`: `mapscan.exe bin2xml <in> <out dir>`. There is no `--help`: the usage is at the top of `Program.cs`.
+3. Point `GTA5_DIR` at the GTA V **Enhanced** folder, so every result exists in the game the build ships to (mapscan sees
+   `GTA5_Enhanced.exe` and reads gen9; a Legacy folder is read as Legacy). Each game-mode run loads the whole game and
+   takes minutes, so batch names into one run.
 
 | Mode | Gives |
 |---|---|
@@ -39,7 +40,7 @@ new model or texture only then, and say which and why. GTA ships tens of thousan
 | `texindex` | `tex_index.tsv`: every texture in the game (name, width, height, format, ytd path; ~335k rows), to grep offline for finishes (marble, parquet, brick) instead of loading the game per search; then `tex` the picks and look at them on a contact sheet |
 | `near <x> <y> <r>` | vanilla entities near a world point, plus their ymap XML |
 | `prefix <p...>` | game files by name prefix, ymap / ytyp as XML |
-| `xml2bin` / `bin2xml <in> <out>` | XML ↔ binary by file name; no game needed |
+| `xml2bin` / `bin2xml <in> <out>` | XML ↔ binary by file name, one file or a folder; no game needed. `bin2xml` reads Legacy and Enhanced files, `xml2bin` writes Legacy |
 | `mats` | `materials.txt`: collision material id → name (the `<Type value>` in ybn XML), from the game's materials.dat (MARBLE 14, WOOD_SOLID_POLISHED 72, CERAMIC 81, CARPET_SOLID 97, PLASTER_SOLID 101, GLASS_SHOOT_THROUGH 112) |
 
 Renaming an asset: re-export under the new name, never rename the files (names and hashes are inside). A plain grep can't see a leftover:
@@ -95,15 +96,18 @@ Common vanilla flag values (Sollumz `flagN` = bit N−1):
 | 549584896 | Dynamic + no AI cover + no player cover + Use Ambient Scale | cone, barrel, street light, CCTV camera |
 | 604110848 | Dynamic + Enable Door Physics + Use Ambient Scale | swing doors |
 
-- **Collision:** a Composite bound inside the drawable, as every vanilla drawable prop has. Sollumz leaves composite
-  flags empty; apply its flag preset **General (Default)** (Sollumz Tools → Collision Tools → Flag Presets). It is
-  exactly what vanilla prop_barrel_02a and prop_roadcone02a carry. A water surface is a separate child with the
+- **Collision:** a Composite bound inside the drawable, as every vanilla drawable prop has. The flags of its children
+  should be Sollumz's preset **General (Default)**: exactly what vanilla prop_barrel_02a and prop_roadcone02a carry.
+  Sollumz 2.9 gives it to bounds made with its own operators (Sollumz Tools → Collisions → Create Bounds, *Default Flag
+  Preset*); bounds made by your own script stay empty, so apply it (preset menu in the header of Object Properties →
+  Composite Flags). A water surface is a separate child with the
   **Water surface** preset (`MAP_RIVER`), as prop_hottub2 does. No flags = everything walks through it. Give each
   collision material a real material type (wood, metal, glass) for sounds, bullet holes and footsteps.
 - **Glass:** `glass.sps` as prop_yacht_table_03 uses, plus shoot-through glass collision. Window panes in a
   building use `glass_env.sps` instead (see Rivo MLO for Rivo interiors, [fivem-mlo-workflow](https://github.com/cuppacodes/fivem-mlo-workflow) for manual ones).
 - **Other shaders that work for custom pieces:** `water_fountain.sps` (as prop_hottub2, no textures);
-  `emissivenight.sps` glows at night only (a multiplier of ~4 keeps a warm colour, 12 blows out to white).
+  `emissivenight.sps` glows at night only (a multiplier of ~4 keeps a warm colour, 12 blows out to white). Any emissive
+  face needs vertex colour blue 255 (Symptoms, *dark at night*).
 - **Big static geometry** (a deck, a roof extension): author it world-aligned, place the entity at the site origin
   with identity rotation (no quaternion to get wrong). A standalone world-space ybn with map collision flags and room
   ID 0 loads by itself like any static ybn.
@@ -119,8 +123,8 @@ pairs), hidden-face strip, LOD construction, file size and gotchas:
 
 ## Animations
 
-A prop a ped holds or an emote needs a clip dictionary (ycd). Read Rockstar's first (`scripts/ycd_dump.ps1 -Gta $env:GTA5_DIR` dumps any stock
-ycd to XML: how the phone clips key the clavicle, neck and head and put the phone in the hand with a tag, not a
+A prop a ped holds or an emote needs a clip dictionary (ycd). Read Rockstar's first (`scripts/ycd_dump.ps1 -Gta <Legacy GTA V folder>`,
+not the Enhanced one in `GTA5_DIR`, dumps any stock ycd to XML: how the phone clips key the clavicle, neck and head and put the phone in the hand with a tag, not a
 track), build yours in Blender + Sollumz, preview in seconds, then check the game: [references/animations.md](references/animations.md).
 
 ## Placing props
@@ -183,6 +187,7 @@ for personal MLO exteriors. For manual replacement builds, see [manual site note
 | No collision | Composite flags empty, or the bound isn't inside the drawable. |
 | Knocked over or moves when it shouldn't | **Dynamic** archetype flag set. Clear it, or `FreezeEntityPosition` script-spawned props. |
 | Floats or sinks | Origin not at the base, or bbMin.z ignored by the placement maths. |
+| Screen, sign, tube or LED strip fine by day but dark at night, or needs a huge `emissiveMultiplier` | Vertex colour (`Colour0`) **blue is 0** on those faces: the game multiplies an emissive shader's glow by blue / 255. Write 255, as Rockstar's own signs and phones have, on every LOD (seen in game: phone screens, black at midnight, lit after changing only that byte). Lower a multiplier that was raised to compensate: 12 at blue 40 equals about 2 at 255. |
 | White / untextured | Texture name not in the archetype's `textureDictionary` ytd (the name comes from `image.filepath`, the [shared Sollumz reference](../blender/references/gta5-sollumz.md)). |
 | Faces backwards | World-entity rotation not inverted, or the "front" guessed from the name. |
 | Vanilla prop still there after removal | Another copy of the ymap (DLC / patchday, or another resource on the server) or its LOD ymap still streams it. |

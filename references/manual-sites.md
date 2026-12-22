@@ -21,7 +21,7 @@
 - **Is the old tree or prop really gone?** `GetClosestObjectOfType` / `DoesObjectOfTypeExistAtCoords` miss map trees. Stand
   within a few metres and shoot a short ray through each trunk, with some trees you know are there as the control.
 - **Light on your own models:** the game gives faces that look down about a quarter of the ambient light. Don't darken
-  undersides again in the vertex colour (R = natural ambient, G = artificial, B = glow, 255 on emissive faces), or a
+  undersides again in the vertex colour (R = natural ambient, G = artificial, B = glow, see Symptoms in [SKILL.md](../SKILL.md)), or a
   leaning wall goes near black in shade. `emissivenight` starts late at night; for dusk or a lit lobby by day use `emissive`.
 - **A lit wall behind glass, day and night:** one `emissive` strength has to serve both. Around 7 worked for a pale wall
   (3 is dull at midday, 12 and up burns out at night). To pick one, split the wall into strips with different
@@ -66,7 +66,7 @@
   8 = slides sideways, 10 = slides up. Collision must be a Composite of `Box` children, never a triangle net (that one can't move). Zero point at the hinge.
 - **Cutting an opening into a finished building:** inside an interior the game doesn't draw the outside model, so the roof seen from a hall must be an object of the interior. Interiors also stop
   drawing far away: keep the old fake window wall as a LOD parent with a tiny child, so it shows only past the child's `lodDist`. Prove "same from outside" by drawing both file sets in
-  software with back faces culled and comparing pixels from the same camera views. The arena comparison script is a project-local example.
+  software with back faces culled and comparing pixels from the same camera views.
 - Alchemist can crash (exit 0xC0000374) on a whole folder whose files each convert fine: convert one at a time.
 - **Emptying an interior's ymap does not remove its collision.** The game loads the interior's own ybn (`v_stadium.ybn` and `hi@v_stadium.ybn`
   for the old arena) by itself, invisible. Ship empty copies of both. After any removal, sweep the whole site in game with capsules at
