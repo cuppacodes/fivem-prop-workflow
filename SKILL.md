@@ -40,7 +40,7 @@ new model or texture only then, and say which and why. GTA ships tens of thousan
 | `texindex` | `tex_index.tsv`: every texture in the game (name, width, height, format, ytd path; ~335k rows), to grep offline for finishes (marble, parquet, brick) instead of loading the game per search; then `tex` the picks and look at them on a contact sheet |
 | `near <x> <y> <r>` | vanilla entities near a world point, plus their ymap XML |
 | `prefix <p...>` | game files by name prefix, ymap / ytyp as XML |
-| `xml2bin` / `bin2xml <in> <out>` | XML ↔ binary by file name, one file or a folder; no game needed. `bin2xml` reads Legacy and Enhanced files, `xml2bin` writes Legacy |
+| `xml2bin` / `bin2xml <in> <out>` | XML ↔ binary by file name, one file or a folder; no game needed. `xml2bin` on one file wants an output **file** name; a folder there gives "Access denied". `bin2xml` always wants a folder. `bin2xml` reads Legacy and Enhanced files, `xml2bin` writes Legacy |
 | `mats` | `materials.txt`: collision material id → name (the `<Type value>` in ybn XML), from the game's materials.dat (MARBLE 14, WOOD_SOLID_POLISHED 72, CERAMIC 81, CARPET_SOLID 97, PLASTER_SOLID 101, GLASS_SHOOT_THROUGH 112) |
 
 Renaming an asset: re-export under the new name, never rename the files (names and hashes are inside). A plain grep can't see a leftover:
