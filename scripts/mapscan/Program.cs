@@ -205,6 +205,9 @@ static void XmlToBin(string xmlPath, string outFile, string outDir)
     var folder = Path.Combine(dir, Path.GetFileNameWithoutExtension(baseName));
     if (!Directory.Exists(folder)) folder = dir;
     var doc = new XmlDocument(); doc.LoadXml(File.ReadAllText(xmlPath));
+    // CodeWalker exports a shader parameter it has no name for as a number, then hashes that number as text on import
+    foreach (XmlElement p in doc.SelectNodes("//Shaders/Item/Parameters/Item"))
+        if (uint.TryParse(p.GetAttribute("name"), out var h)) p.SetAttribute("name", "hash_" + h.ToString("X8"));
     var data = XmlMeta.GetData(doc, fmt, folder);
     if (data == null) throw new Exception("schema not supported / empty result");
     File.WriteAllBytes(outFile ?? Path.Combine(outDir, baseName), data);
