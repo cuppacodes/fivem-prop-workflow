@@ -135,6 +135,12 @@ track), build yours in Blender + Sollumz, preview in seconds, then check the gam
 - **`scaleXY` / `scaleZ` do nothing on movable props** (archetype flag 0x20000 set, e.g. `prop_log_01`, many rocks): the
   game draws them full size, while previews show them scaled. Read the flag before scaling; if it is set, pick another
   model or ship a resized copy. Static plants and rocks without the flag do scale.
+- **Never place a grass-batch plant as a single prop** (shader `grass_batch`: 58 stock plants, e.g.
+  `h4_prop_grass_tropical_lush_01`, `h4_prop_bush_fern_low_01`, `prop_grass_ca`, all `proc_*` grasses). They belong only
+  in a ymap's `GrassInstanceList`. As an entity Enhanced doesn't draw them, and seven tufts were enough to crash the
+  client in the graphics driver when the player came back to the map a second time. Check before shipping:
+  `py scripts/batch_props.py <mapscan.exe> <folder>`; for a model not in its list, export it and look for
+  `<Name>grass_batch</Name>`.
 - Vanilla street props near Legion Square: `LODTYPES_DEPTH_ORPHANHD`, `lodDist` -1 (falls back to the archetype's),
   flags **1572864** (Cast Static + Cast Dynamic Shadows) on most, **1572866** (+ Stream Low Priority) on many.
   Copy that for set dressing.
@@ -179,6 +185,7 @@ for personal MLO exteriors. For manual replacement builds, see [manual site note
 
 | In game | Usual cause |
 |---|---|
+| Client crash in `nvwgf2umx.dll` (read of address 0) on coming back to a map, first visit fine | Grass-batch plants placed as single props (Placing props): run `scripts/batch_props.py`. Same spot every time, about 180 m from the plants; it can skip a pass, so test at least 3 returns. |
 | Prop invisible, or `CreateObject` returns 0 | ytyp not registered (`DLC_ITYP_REQUEST`), archetype name ≠ ydr name, gen8 file only on Enhanced, `lodDist` 0, or the same archetype name in two resources. |
 | Pops out too close, or vanishes at some angles | `lodDist` too small; wrong bb or bounding sphere in the ytyp (re-export so Sollumz recomputes them); or no lower LOD, so it disappears past HIGH's range. |
 | Pieces attached to a hidden prop vanish too | `SetEntityVisible(parent, false)` hides everything already attached to it. Hide the parent first, then `SetEntityVisible(piece, true)` on each piece, again every time you re-hide it. A test that only counts the pieces passes while nobody can see them: check `IsEntityVisible` and look at a picture. |
