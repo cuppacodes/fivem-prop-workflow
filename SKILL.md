@@ -102,7 +102,8 @@ Common vanilla flag values (Sollumz `flagN` = bit N−1):
   Preset*); bounds made by your own script stay empty, so apply it (preset menu in the header of Object Properties →
   Composite Flags). A water surface is a separate child with the
   **Water surface** preset (`MAP_RIVER`), as prop_hottub2 does. No flags = everything walks through it. Give each
-  collision material a real material type (wood, metal, glass) for sounds, bullet holes and footsteps.
+  collision material a real material type (wood, metal, glass) for bullet holes and footsteps.
+  For [surface and impact sounds](https://github.com/cuppacodes/sound-design/blob/main/references/fivem.md#props-and-interiors), use `sound-design`.
 - **Glass:** `glass.sps` as prop_yacht_table_03 uses, plus shoot-through glass collision. Window panes in a
   building use `glass_env.sps` instead (see Rivo MLO for Rivo interiors, [fivem-mlo-workflow](https://github.com/cuppacodes/fivem-mlo-workflow) for manual ones).
 - **Other shaders that work for custom pieces:** `water_fountain.sps` (as prop_hottub2, no textures);

@@ -15,6 +15,8 @@ The skill folder must be named `fivem-prop-workflow`.
 
 ## Companion skills
 
+For sound effects and FiveM audio setup see [sound-design](https://github.com/cuppacodes/sound-design).
+
 These skills point at each other by name; install the ones you need:
 
 - [blender](https://github.com/cuppacodes/blender-skill)
